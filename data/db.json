@@ -1,0 +1,16 @@
+{
+  "admin": {
+    "username": "novariasay@gmail.com",
+    "salt": "570d9b1b27e212f94cceffbbec665f80",
+    "hash": "f5ff44abbb8388628e8505a396cde345386d641816277168bddc0f01f20a7cdd9373552c8396a9a28cbd910fa7b4c0398b249bdcdc76443605ceb15375caf1d8"
+  },
+  "profile": {
+    "name": "Sheraa Utama",
+    "username": "@sheraautama",
+    "bio": "Temukan semua link saya di sini.",
+    "avatar": "",
+    "theme": "dark"
+  },
+  "links": [],
+  "clicks": []
+}

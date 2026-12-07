@@ -1,0 +1,7 @@
+{
+  "name": "sheraa-id",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sheraa ID - bio link website",
+  "scripts": { "start": "node server.js" }
+}

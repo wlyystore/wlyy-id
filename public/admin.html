@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin — Sheraa ID</title><link rel="stylesheet" href="style.css"></head>
+<body class="admin-body"><main class="admin-wrap"><header class="admin-head"><div><span class="eyebrow">SHERAA ID</span><h1>Admin Panel</h1></div><a class="small-link" href="/">Lihat halaman ↗</a></header>
+<section id="auth" class="panel"><h2 id="authTitle">Login Admin</h2><p class="muted" id="authHint">Masuk untuk mengelola link kamu.</p><form id="authForm"><label>Username<input id="authUser" required minlength="3" autocomplete="username"></label><label>Password<input id="authPass" type="password" required minlength="8" autocomplete="current-password"></label><button id="authBtn" class="primary">Masuk</button><p id="authError" class="error"></p></form></section>
+<div id="dashboard" hidden>
+<section class="stats"><div class="stat panel"><span class="muted">Total klik</span><strong id="totalClicks">0</strong></div><div class="stat panel"><span class="muted">Klik hari ini</span><strong id="todayClicks">0</strong></div></section>
+<section class="panel"><h2>Profil</h2><form id="profileForm" class="form-grid"><label>Nama<input id="pName" required></label><label>Username<input id="pUsername"></label><label class="full">Bio<textarea id="pBio" rows="2"></textarea></label><label class="full">URL foto profil (opsional)<input id="pAvatar" type="url" placeholder="https://..."></label><button class="primary">Simpan profil</button><span id="profileMsg" class="muted"></span></form></section>
+<section class="panel"><h2>Tambah link</h2><form id="addForm" class="form-grid"><label>Judul link<input id="linkTitle" required placeholder="Instagram"></label><label>URL tujuan<input id="linkUrl" type="url" required placeholder="https://instagram.com/username"></label><button class="primary">Tambah link</button></form></section>
+<section class="panel"><div class="section-title"><h2>Kelola link</h2><span class="muted">Klik untuk melihat statistik</span></div><div id="linkList"></div></section>
+<div class="bottom-actions"><button id="logout" class="secondary">Keluar</button></div>
+</div></main><script src="admin.js"></script></body></html>
