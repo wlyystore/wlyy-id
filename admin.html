@@ -211,6 +211,12 @@ select{
 .social-row .link-info strong{display:block;font-size:13px}
 .social-row .link-info small{color:var(--muted);font-size:11px}
 
+
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.theme-control{padding:12px;border:1px solid #444;border-radius:12px;background:#171525}
+.theme-control label{display:block;margin-bottom:8px;font-size:13px}
+.theme-control input[type=color]{width:100%;height:42px;border:0;background:none;cursor:pointer}
+.theme-control input[type=text]{width:100%;padding:9px;border-radius:7px;border:1px solid #555;background:#090910;color:white}
 </style>
 </head>
 
@@ -247,6 +253,7 @@ select{
   <button class="nav" data-page="profile"><span>◉</span><span>Profil</span></button>
   <button class="nav" data-page="links"><span>↗</span><span>Kelola Link</span></button>
   <button class="nav" data-page="social"><span>◎</span><span>Ikon Sosial</span></button>
+<button class="nav" data-page="theme"><span>🎨</span><span>Kustomisasi Warna</span></button>
   <button class="nav" data-page="statistics"><span>▥</span><span>Statistik</span></button>
   <div class="sidebar-bottom">
    <button class="nav" id="logoutButton"><span>⇥</span><span class="logout-text">Logout</span></button>
@@ -318,7 +325,21 @@ select{
 </section>
 
 
-  <section id="page-statistics" class="section">
+  
+<section id="page-theme" class="section">
+  <div class="card">
+    <h2>Kustomisasi Warna Website</h2>
+    <p>Atur warna setiap bagian website publik.</p>
+    <div id="themeControls" class="theme-grid"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button class="btn" id="saveTheme">SIMPAN WARNA</button>
+      <button class="btn secondary" id="resetTheme">RESET</button>
+    </div>
+    <p id="themeMessage"></p>
+  </div>
+</section>
+
+<section id="page-statistics" class="section">
    <div class="cards">
     <div class="card"><span class="card-icon">↗</span><div class="card-label">Link Aktif</div><div class="card-value" id="statLinks">0</div></div>
     <div class="card"><span class="card-icon">◉</span><div class="card-label">Total Klik</div><div class="card-value" id="statClicks">0</div></div>
@@ -358,7 +379,7 @@ function showPage(name){
  document.querySelectorAll(".nav[data-page]").forEach(x=>{
   x.classList.toggle("active",x.dataset.page===name);
  });
- const titles={dashboard:"Dashboard",profile:"Pengaturan Profil",links:"Kelola Link",social:"Ikon Sosial",statistics:"Statistik"};
+ const titles={dashboard:"Dashboard",profile:"Pengaturan Profil",links:"Kelola Link",social:"Ikon Sosial",statistics:"Statistik",theme:"Kustomisasi Warna"};
  $("pageTitle").textContent=titles[name]||"Dashboard";
  if(name==="social")loadSocial();
 }
@@ -794,5 +815,71 @@ $("logoutButton").addEventListener("click",async()=>{
  await checkAdmin();
 })();
 </script>
+
+<script>
+(() => {
+const fields = [
+["pageBackground","Latar belakang halaman","#090910"],
+["profileTitle","Nama profil","#ffffff"],
+["bioText","Teks bio","#c8c5d8"],
+["linkTitle","Teks judul link","#ffffff"],
+["linkBackground","Latar belakang link","#171525"],
+["linkBorder","Border link","#39304f"],
+["socialBackground","Latar ikon sosial","#171525"],
+["socialBorder","Border ikon sosial","#39304f"],
+["shareText","Teks tombol bagikan","#ffffff"],
+["shareBackground","Latar tombol bagikan","#171525"],
+["avatarBorder","Border foto profil","#a855f7"],
+["footerText","Teks footer","#888888"],
+["footerAccent","Aksen footer","#a855f7"]
+];
+const defaults = Object.fromEntries(fields.map(x => [x[0],x[2]]));
+const host = document.getElementById("themeControls");
+if (!host) return;
+host.innerHTML = fields.map(([key,label,def]) => `
+<div class="theme-control">
+<label for="color-${key}">${label}</label>
+<input type="color" id="color-${key}" value="${def}">
+<input type="text" id="hex-${key}" value="${def}" maxlength="7" aria-label="Kode HEX ${label}">
+</div>`).join("");
+
+fields.forEach(([key]) => {
+ const color = document.getElementById("color-"+key);
+ const hex = document.getElementById("hex-"+key);
+ color.addEventListener("input", () => hex.value = color.value);
+ hex.addEventListener("input", () => {
+  if (/^#[0-9a-fA-F]{6}$/.test(hex.value)) color.value = hex.value;
+ });
+});
+
+async function loadTheme(){
+ const {data,error} = await supabaseClient.from("site_theme").select("settings").eq("id","main").maybeSingle();
+ if(error){document.getElementById("themeMessage").textContent="Gagal memuat: "+error.message;return;}
+ const settings = data?.settings || {};
+ fields.forEach(([key,,def]) => {
+  const value = /^#[0-9a-fA-F]{6}$/.test(settings[key] || "") ? settings[key] : def;
+  document.getElementById("color-"+key).value = value;
+  document.getElementById("hex-"+key).value = value;
+ });
+}
+document.getElementById("saveTheme").addEventListener("click", async () => {
+ const settings = {};
+ fields.forEach(([key]) => {
+  const value = document.getElementById("hex-"+key).value.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(value)) settings[key] = value;
+ });
+ const {error} = await supabaseClient.from("site_theme").upsert({id:"main",settings,updated_at:new Date().toISOString()});
+ document.getElementById("themeMessage").textContent = error ? "Gagal menyimpan: "+error.message : "Warna berhasil disimpan.";
+});
+document.getElementById("resetTheme").addEventListener("click", () => {
+ fields.forEach(([key,,def]) => {
+  document.getElementById("color-"+key).value=def;
+  document.getElementById("hex-"+key).value=def;
+ });
+});
+loadTheme();
+})();
+</script>
+
 </body>
 </html>

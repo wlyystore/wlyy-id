@@ -256,5 +256,43 @@ document.getElementById("shareProfile").addEventListener("click",async()=>{
 
 loadPage();
 </script>
+
+<script>
+(async () => {
+const {data,error} = await supabaseClient.from("site_theme").select("settings").eq("id","main").maybeSingle();
+if(error || !data?.settings) return;
+const s = data.settings;
+const root = document.documentElement;
+const set = (name,value) => { if(/^#[0-9a-fA-F]{6}$/.test(value||"")) root.style.setProperty(name,value); };
+set("--theme-page",s.pageBackground);
+set("--theme-profile",s.profileTitle);
+set("--theme-bio",s.bioText);
+set("--theme-link-title",s.linkTitle);
+set("--theme-link-bg",s.linkBackground);
+set("--theme-link-border",s.linkBorder);
+set("--theme-social-bg",s.socialBackground);
+set("--theme-social-border",s.socialBorder);
+set("--theme-share-text",s.shareText);
+set("--theme-share-bg",s.shareBackground);
+set("--theme-avatar-border",s.avatarBorder);
+set("--theme-footer",s.footerText);
+set("--theme-footer-accent",s.footerAccent);
+const style=document.createElement("style");
+style.textContent=`
+body{background:var(--theme-page)!important}
+.profile-name,h1{color:var(--theme-profile)!important}
+.bio,.profile-bio{color:var(--theme-bio)!important}
+.link-card,.link-item,.links a{background:var(--theme-link-bg)!important;border-color:var(--theme-link-border)!important}
+.link-card,.link-item,.links a{color:var(--theme-link-title)!important}
+.social-icons a,.social-icons button{background:var(--theme-social-bg)!important;border-color:var(--theme-social-border)!important}
+.share-button,.share-btn{background:var(--theme-share-bg)!important;color:var(--theme-share-text)!important}
+.avatar,.profile-avatar,img.avatar{border-color:var(--theme-avatar-border)!important}
+footer{color:var(--theme-footer)!important}
+footer a{color:var(--theme-footer-accent)!important}
+`;
+document.head.appendChild(style);
+})();
+</script>
+
 </body>
 </html>
