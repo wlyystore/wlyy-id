@@ -383,6 +383,43 @@ document.querySelectorAll(".nav[data-page]").forEach(btn=>{
 });
 
 
+
+const ADMIN_IDLE_LIMIT = 10 * 60 * 1000;
+const ADMIN_ACTIVITY_KEY = "wlyy_admin_last_activity";
+let adminIdleTimer;
+
+function markAdminActivity(){
+ if(!$("adminApp").classList.contains("hidden")){
+  localStorage.setItem(ADMIN_ACTIVITY_KEY,String(Date.now()));
+ }
+}
+
+async function expireAdminSession(){
+ clearInterval(adminIdleTimer);
+ localStorage.removeItem(ADMIN_ACTIVITY_KEY);
+ await supabaseClient.auth.signOut({scope:"local"});
+ $("adminApp").classList.add("hidden");
+ $("loginScreen").classList.remove("hidden");
+ message("loginMessage","Sesi berakhir setelah 10 menit tanpa aktivitas.","error");
+}
+
+function checkAdminIdle(){
+ const last=Number(localStorage.getItem(ADMIN_ACTIVITY_KEY)||0);
+ if(last && Date.now()-last>=ADMIN_IDLE_LIMIT) expireAdminSession();
+}
+
+function startAdminIdleMonitor(){
+ markAdminActivity();
+ ["click","keydown","mousemove","touchstart","scroll"].forEach(e=>{
+  document.addEventListener(e,markAdminActivity,{passive:true});
+ });
+ clearInterval(adminIdleTimer);
+ adminIdleTimer=setInterval(checkAdminIdle,5000);
+ document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden) checkAdminIdle();
+ });
+}
+
 async function checkAdmin(){
  try{
   const {data:{user},error:authError}=await supabaseClient.auth.getUser();
@@ -397,6 +434,7 @@ async function checkAdmin(){
   }
   $("loginScreen").classList.add("hidden");
   $("adminApp").classList.remove("hidden");
+  startAdminIdleMonitor();
   await loadAdmin();
  }catch(e){
   message("loginMessage","Gagal memeriksa akses: "+e.message,"error");
@@ -726,22 +764,34 @@ $("addSocial").addEventListener("click",addSocial);
 $("refreshDashboard").addEventListener("click",loadAdmin);
 
 $("logoutButton").addEventListener("click",async()=>{
- await supabaseClient.auth.signOut();
+ clearInterval(adminIdleTimer);
+ localStorage.removeItem(ADMIN_ACTIVITY_KEY);
+ await supabaseClient.auth.signOut({scope:"local"});
  location.reload();
 });
 
 (async()=>{
  if(typeof supabaseClient==="undefined"){
-  message("loginMessage","Supabase belum dimuat. Periksa supabase.js dan koneksi internet.","error");
+  message("loginMessage","Supabase belum dimuat.","error");
   return;
  }
- const {error}=await supabaseClient.auth.signOut({scope:"local"});
+ const {data:{session},error}=await supabaseClient.auth.getSession();
  if(error){
-  message("loginMessage","Gagal mengakhiri sesi sebelumnya: "+error.message,"error");
+  message("loginMessage","Gagal memeriksa sesi: "+error.message,"error");
   return;
  }
- $("loginScreen").classList.remove("hidden");
- $("adminApp").classList.add("hidden");
+ if(!session){
+  $("loginScreen").classList.remove("hidden");
+  $("adminApp").classList.add("hidden");
+  return;
+ }
+ const last=Number(localStorage.getItem(ADMIN_ACTIVITY_KEY)||0);
+ if(last && Date.now()-last>=ADMIN_IDLE_LIMIT){
+  await expireAdminSession();
+  return;
+ }
+ if(!last) markAdminActivity();
+ await checkAdmin();
 })();
 </script>
 </body>
