@@ -299,3 +299,9 @@ footer span {
   color: #00e5ff;
   text-shadow: 0 0 10px #00e5ff;
 }
+
+/* Hapus efek intro */
+#loader,
+.welcome-label {
+  display: none !important;
+}
