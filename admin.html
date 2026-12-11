@@ -191,7 +191,27 @@ input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa18}
  .topbar p{font-size:11px}
  .admin-chip{font-size:9px;padding:7px}
 }
-\n</style>
+\n
+/* SOCIAL ICON ADMIN */
+select{
+ width:100%;padding:13px 14px;border-radius:11px;
+ border:1px solid var(--border);background:#0c0a14;
+ color:white;outline:none;
+}
+.social-preview{
+ width:42px;height:42px;object-fit:contain;
+ padding:5px;background:#28203b;border-radius:11px;
+}
+.social-row{
+ display:flex;align-items:center;gap:12px;
+ padding:13px 0;border-bottom:1px solid var(--border);
+}
+.social-row:last-child{border-bottom:0}
+.social-row .link-info{flex:1;min-width:0}
+.social-row .link-info strong{display:block;font-size:13px}
+.social-row .link-info small{color:var(--muted);font-size:11px}
+
+</style>
 </head>
 
 <body>
@@ -226,6 +246,7 @@ input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa18}
   <button class="nav active" data-page="dashboard"><span>▦</span><span>Dashboard</span></button>
   <button class="nav" data-page="profile"><span>◉</span><span>Profil</span></button>
   <button class="nav" data-page="links"><span>↗</span><span>Kelola Link</span></button>
+  <button class="nav" data-page="social"><span>◎</span><span>Ikon Sosial</span></button>
   <button class="nav" data-page="statistics"><span>▥</span><span>Statistik</span></button>
   <div class="sidebar-bottom">
    <button class="nav" id="logoutButton"><span>⇥</span><span class="logout-text">Logout</span></button>
@@ -283,6 +304,40 @@ input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa18}
    </div>
   </section>
 
+
+  <section id="page-social" class="section">
+   <div class="box">
+    <h2>Tambah Ikon Sosial</h2>
+    <div class="sub">Pilih platform dan unggah gambar ikon. Ikon hanya ditampilkan sebagai gambar, tanpa tautan.</div>
+    <div class="field">
+     <label>Platform</label>
+     <select id="socialPlatform">
+      <option>Instagram</option><option>TikTok</option>
+      <option>YouTube</option><option>Facebook</option>
+      <option>WhatsApp</option><option>Telegram</option>
+      <option>X / Twitter</option><option>Threads</option>
+      <option>Pinterest</option><option>Snapchat</option>
+      <option>Discord</option><option>Twitch</option>
+      <option>Spotify</option><option>GitHub</option>
+      <option>LinkedIn</option><option>Shopee</option>
+      <option>Tokopedia</option><option>Website</option>
+      <option>Email</option><option>TikTok Shop</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Gambar Ikon</label>
+     <input id="socialFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+    </div>
+    <button class="btn" id="addSocial">+ TAMBAH IKON</button>
+    <div id="socialMessage" class="status hidden"></div>
+   </div>
+   <div class="box">
+    <h2>Daftar Ikon Sosial</h2>
+    <div class="sub">Atur urutan, edit, tampilkan, atau sembunyikan ikon.</div>
+    <div id="socialList"><div class="empty">Memuat ikon...</div></div>
+   </div>
+  </section>
+
   <section id="page-statistics" class="section">
    <div class="cards">
     <div class="card"><span class="card-icon">↗</span><div class="card-label">Link Aktif</div><div class="card-value" id="statLinks">0</div></div>
@@ -323,8 +378,9 @@ function showPage(name){
  document.querySelectorAll(".nav[data-page]").forEach(x=>{
   x.classList.toggle("active",x.dataset.page===name);
  });
- const titles={dashboard:"Dashboard",profile:"Pengaturan Profil",links:"Kelola Link",statistics:"Statistik"};
+ const titles={dashboard:"Dashboard",profile:"Pengaturan Profil",links:"Kelola Link",social:"Ikon Sosial",statistics:"Statistik"};
  $("pageTitle").textContent=titles[name]||"Dashboard";
+ if(name==="social")loadSocial();
 }
 
 document.querySelectorAll(".nav[data-page]").forEach(btn=>{
@@ -586,6 +642,216 @@ function renderRanked(id,ranked){
   box.append(row);
  });
 }
+
+
+// SOCIAL ICON MANAGER
+const socialPlatforms = [
+ "Instagram","TikTok","YouTube","Facebook","WhatsApp",
+ "Telegram","X / Twitter","Threads","Pinterest","Snapchat",
+ "Discord","Twitch","Spotify","GitHub","LinkedIn",
+ "Shopee","Tokopedia","Website","Email","TikTok Shop"
+];
+
+let socialCache = [];
+
+async function loadSocial(){
+ const list=$("socialList");
+ list.textContent="Memuat ikon...";
+ const {data,error}=await supabaseClient
+  .from("social_icons").select("*").order("position",{ascending:true});
+ if(error){
+  list.textContent="Gagal memuat ikon: "+error.message;
+  return;
+ }
+ socialCache=data||[];
+ renderSocial();
+}
+
+function renderSocial(){
+ const list=$("socialList");
+ list.replaceChildren();
+
+ if(!socialCache.length){
+  list.innerHTML='<div class="empty">Belum ada ikon sosial.</div>';
+  return;
+ }
+
+ socialCache.forEach((item,index)=>{
+  const row=document.createElement("div");
+  row.className="social-row";
+
+  const img=document.createElement("img");
+  img.className="social-preview";
+  img.src=item.icon_url;
+  img.alt=item.platform;
+
+  const info=document.createElement("div");
+  info.className="link-info";
+  const name=document.createElement("strong");
+  name.textContent=item.platform;
+  const status=document.createElement("small");
+  status.textContent=item.is_active ? "Ditampilkan di halaman publik" : "Disembunyikan";
+  info.append(name,status);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const up=document.createElement("button");
+  up.className="btn secondary small";
+  up.textContent="↑";
+  up.disabled=index===0;
+  up.onclick=()=>moveSocial(index,-1);
+
+  const down=document.createElement("button");
+  down.className="btn secondary small";
+  down.textContent="↓";
+  down.disabled=index===socialCache.length-1;
+  down.onclick=()=>moveSocial(index,1);
+
+  const toggle=document.createElement("button");
+  toggle.className="btn secondary small";
+  toggle.textContent=item.is_active ? "SEMBUNYIKAN" : "TAMPILKAN";
+  toggle.onclick=()=>toggleSocial(item);
+
+  const edit=document.createElement("button");
+  edit.className="btn secondary small";
+  edit.textContent="EDIT";
+  edit.onclick=()=>editSocial(item);
+
+  const del=document.createElement("button");
+  del.className="btn danger small";
+  del.textContent="HAPUS";
+  del.onclick=()=>deleteSocial(item);
+
+  actions.append(up,down,toggle,edit,del);
+  row.append(img,info,actions);
+  list.append(row);
+ });
+}
+
+async function uploadSocialImage(file){
+ if(!file)throw new Error("Pilih gambar ikon terlebih dahulu.");
+ if(!file.type.startsWith("image/"))throw new Error("File harus berupa gambar.");
+ if(file.size>2*1024*1024)throw new Error("Ukuran gambar maksimal 2 MB.");
+
+ const ext=(file.name.split(".").pop()||"png").toLowerCase();
+ const path=Date.now()+"-"+crypto.randomUUID()+"."+ext;
+
+ const {error}=await supabaseClient.storage
+  .from("social-icons").upload(path,file,{contentType:file.type});
+ if(error)throw error;
+
+ const {data}=supabaseClient.storage
+  .from("social-icons").getPublicUrl(path);
+
+ return data.publicUrl;
+}
+
+async function addSocial(){
+ const btn=$("addSocial");
+ btn.disabled=true;
+ try{
+  const platform=$("socialPlatform").value;
+  if(socialCache.some(x=>x.platform===platform)){
+   throw new Error("Platform ini sudah ditambahkan.");
+  }
+
+  const url=await uploadSocialImage($("socialFile").files[0]);
+  const position=Math.max(-1,...socialCache.map(x=>Number(x.position)||0))+1;
+
+  const {error}=await supabaseClient.from("social_icons").insert({
+   platform,icon_url:url,position,is_active:true
+  });
+  if(error)throw error;
+
+  $("socialFile").value="";
+  message("socialMessage","Ikon berhasil ditambahkan.","success");
+  await loadSocial();
+ }catch(e){
+  message("socialMessage",e.message,"error");
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+async function toggleSocial(item){
+ const {error}=await supabaseClient.from("social_icons")
+  .update({is_active:!item.is_active}).eq("id",item.id);
+ if(error){message("socialMessage",error.message,"error");return;}
+ await loadSocial();
+}
+
+async function editSocial(item){
+ const platform=prompt(
+  "Nama platform:\\n"+socialPlatforms.join(", "),
+  item.platform
+ );
+ if(platform===null)return;
+ const chosen=socialPlatforms.find(
+  x=>x.toLowerCase()===platform.trim().toLowerCase()
+ );
+ if(!chosen){
+  message("socialMessage","Nama platform tidak tersedia dalam daftar.","error");
+  return;
+ }
+ if(socialCache.some(x=>x.platform===chosen&&x.id!==item.id)){
+  message("socialMessage","Platform tersebut sudah digunakan.","error");
+  return;
+ }
+
+ const fileInput=document.createElement("input");
+ fileInput.type="file";
+ fileInput.accept="image/png,image/jpeg,image/webp,image/svg+xml";
+ fileInput.click();
+
+ fileInput.onchange=async()=>{
+  try{
+   let changes={platform:chosen};
+   if(fileInput.files[0]){
+    changes.icon_url=await uploadSocialImage(fileInput.files[0]);
+   }
+   const {error}=await supabaseClient.from("social_icons")
+    .update(changes).eq("id",item.id);
+   if(error)throw error;
+   message("socialMessage","Ikon berhasil diperbarui.","success");
+   await loadSocial();
+  }catch(e){
+   message("socialMessage",e.message,"error");
+  }
+ };
+}
+
+async function deleteSocial(item){
+ if(!confirm("Hapus ikon "+item.platform+"?"))return;
+ const {error}=await supabaseClient.from("social_icons")
+  .delete().eq("id",item.id);
+ if(error){message("socialMessage",error.message,"error");return;}
+ message("socialMessage","Ikon berhasil dihapus.","success");
+ await loadSocial();
+}
+
+async function moveSocial(index,direction){
+ const current=socialCache[index];
+ const other=socialCache[index+direction];
+ if(!current||!other)return;
+
+ const temporary=Math.max(...socialCache.map(x=>Number(x.position)||0))+1;
+
+ let result=await supabaseClient.from("social_icons")
+  .update({position:temporary}).eq("id",current.id);
+ if(result.error){message("socialMessage",result.error.message,"error");return;}
+
+ result=await supabaseClient.from("social_icons")
+  .update({position:current.position}).eq("id",other.id);
+ if(result.error){message("socialMessage",result.error.message,"error");await loadSocial();return;}
+
+ result=await supabaseClient.from("social_icons")
+  .update({position:other.position}).eq("id",current.id);
+ if(result.error){message("socialMessage",result.error.message,"error");}
+ await loadSocial();
+}
+
+$("addSocial").addEventListener("click",addSocial);
 
 $("refreshDashboard").addEventListener("click",loadAdmin);
 

@@ -3,98 +3,164 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#05030d">
+<meta name="theme-color" content="#080510">
 <meta name="description" content="WLYY DIGITAL - Your digital links in one place.">
 <title>WLYY DIGITAL</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+<style>
+body{
+ background:radial-gradient(ellipse at 50% 0%,#32145b 0%,#0b0714 48%,#080510 100%);
+ color:#fff;
+}
+.container{
+ position:relative;
+}
+.social-icons{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:14px;
+ margin:24px auto 30px;
+}
+.social-icon{
+ width:43px;
+ height:43px;
+ padding:8px;
+ object-fit:contain;
+ border-radius:14px;
+ background:linear-gradient(145deg,#211536,#120d20);
+ border:1px solid #7950ad66;
+ box-shadow:0 0 15px #a855f733;
+ animation:socialAppear .55s ease both;
+ transition:transform .25s ease,box-shadow .25s ease;
+}
+.social-icon:hover{
+ transform:translateY(-5px) scale(1.08);
+ box-shadow:0 0 22px #c084fc88;
+}
+@keyframes socialAppear{
+ from{opacity:0;transform:translateY(12px) scale(.85)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+.share-profile{
+ display:block;
+ margin:22px auto;
+ padding:12px 20px;
+ border:1px solid #a855f7;
+ border-radius:30px;
+ color:white;
+ background:linear-gradient(110deg,#6d28d9,#a855f7);
+ font-weight:bold;
+ cursor:pointer;
+}
+</style>
 </head>
 <body>
-
-
 <main class="container">
+ <div class="avatar" id="avatar">W</div>
+ <h1 id="name">WLYY DIGITAL</h1>
+ <p id="bio">Welcome to my page!</p>
 
-  <div class="avatar" id="avatar">W</div>
+ <div id="socialIcons" class="social-icons"></div>
 
-  <h1 id="name">WLYY DIGITAL</h1>
-  <p id="bio">Welcome to my page!</p>
+ <button class="share-profile" id="shareProfile">↗ BAGIKAN PROFIL</button>
 
-  <section id="links"></section>
-
-  <footer>POWERED BY WLYY DIGITAL <span>✦</span></footer>
+ <section id="links"></section>
+ <footer>POWERED BY WLYY DIGITAL <span>✦</span></footer>
 </main>
 
 <script>
 async function loadPage(){
-  const box = document.getElementById("links");
+ const box=document.getElementById("links");
+ const socialBox=document.getElementById("socialIcons");
 
-  try {
-    const {data:profile} = await supabaseClient
-      .from("site_profile")
-      .select("*")
-      .eq("id","main")
-      .single();
+ try{
+  const {data:profile,error:profileError}=await supabaseClient
+   .from("site_profile").select("*").eq("id","main").single();
 
-    if(profile){
-      document.getElementById("name").textContent =
-        profile.display_name || "WLYY DIGITAL";
+  if(profileError)throw profileError;
 
-      document.getElementById("bio").textContent =
-        profile.bio || "";
+  if(profile){
+   document.getElementById("name").textContent=
+    profile.display_name||"WLYY DIGITAL";
+   document.getElementById("bio").textContent=profile.bio||"";
 
-      const avatar = document.getElementById("avatar");
-
-      if(profile.avatar_url){
-        const img = document.createElement("img");
-        img.src = profile.avatar_url;
-        img.alt = "Foto profil";
-        avatar.replaceChildren(img);
-      } else {
-        avatar.textContent =
-          (profile.display_name || "W").charAt(0).toUpperCase();
-      }
-    }
-
-    const {data:items,error} = await supabaseClient
-      .from("links")
-      .select("*")
-      .eq("is_active",true)
-      .order("position",{ascending:true});
-
-    if(error){
-      box.textContent = "Gagal memuat link.";
-      return;
-    }
-
-    box.replaceChildren();
-
-    for(const item of items || []){
-      const a = document.createElement("a");
-      a.className = "link";
-      a.href = item.url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.textContent = (item.icon || "🔗") + "  " + item.title;
-
-      a.addEventListener("click",()=>{
-        supabaseClient.rpc("track_link_click",{
-          p_link_id:item.id
-        });
-      });
-
-      box.appendChild(a);
-    }
-
-  } catch(error) {
-    console.error(error);
-    box.textContent = "Terjadi kesalahan saat memuat halaman.";
-  } finally {
+   const avatar=document.getElementById("avatar");
+   if(profile.avatar_url){
+    const img=document.createElement("img");
+    img.src=profile.avatar_url;
+    img.alt="Foto profil";
+    avatar.replaceChildren(img);
+   }else{
+    avatar.textContent=(profile.display_name||"W").charAt(0).toUpperCase();
+   }
   }
+
+  const {data:social,error:socialError}=await supabaseClient
+   .from("social_icons")
+   .select("platform,icon_url,position")
+   .eq("is_active",true)
+   .order("position",{ascending:true});
+
+  if(socialError)throw socialError;
+
+  socialBox.replaceChildren();
+  for(const item of social||[]){
+   const img=document.createElement("img");
+   img.className="social-icon";
+   img.src=item.icon_url;
+   img.alt=item.platform;
+   img.title=item.platform;
+   img.loading="lazy";
+   socialBox.appendChild(img);
+  }
+
+  const {data:items,error}=await supabaseClient
+   .from("links").select("*")
+   .eq("is_active",true)
+   .order("position",{ascending:true});
+
+  if(error)throw error;
+
+  box.replaceChildren();
+
+  for(const item of items||[]){
+   const a=document.createElement("a");
+   a.className="link";
+   a.href=item.url;
+   a.target="_blank";
+   a.rel="noopener noreferrer";
+   a.textContent=(item.icon||"🔗")+"  "+item.title;
+
+   a.addEventListener("click",()=>{
+    supabaseClient.rpc("track_link_click",{p_link_id:item.id});
+   });
+
+   box.appendChild(a);
+  }
+ }catch(error){
+  console.error(error);
+  box.textContent="Terjadi kesalahan saat memuat halaman.";
+ }
 }
+
+document.getElementById("shareProfile").addEventListener("click",async()=>{
+ try{
+  if(navigator.share){
+   await navigator.share({title:document.title,url:location.href});
+  }else{
+   await navigator.clipboard.writeText(location.href);
+   alert("Link profil berhasil disalin!");
+  }
+ }catch(e){
+  if(e.name!=="AbortError")alert("Tidak dapat membagikan profil.");
+ }
+});
 
 loadPage();
 </script>
-
 </body>
 </html>
