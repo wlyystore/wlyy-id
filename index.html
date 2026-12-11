@@ -2,30 +2,58 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sheraa ID</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(145deg,#090910,#17102b);color:white;font-family:Arial,sans-serif;display:flex;justify-content:center;padding:45px 18px}
-main{width:100%;max-width:430px;text-align:center}
-.avatar{width:95px;height:95px;border-radius:50%;background:#762cff;display:grid;place-items:center;margin:auto;font-size:38px;font-weight:bold}
-h1{margin:18px 0 5px}
-p{color:#aaa;margin-bottom:30px}
-a{display:block;text-decoration:none;color:white;background:#211b32;border:1px solid #49336c;padding:17px;margin:13px 0;border-radius:14px}
-a:hover{background:#762cff}
-footer{margin-top:35px;color:#777;font-size:12px}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHERAA ID</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
 </head>
 <body>
-<main>
-<div class="avatar">S</div>
-<h1>Sheraa ID</h1>
-<p>Temukan semua link saya di sini ✨</p>
-<a href="https://tiktok.com">TikTok</a>
-<a href="https://instagram.com">Instagram</a>
-<a href="https://youtube.com">YouTube</a>
-<a href="https://wa.me/">WhatsApp</a>
-<footer>© 2026 Sheraa ID</footer>
+<main class="container">
+  <div class="avatar" id="avatar">S</div>
+  <h1 id="name">SHERAA ID</h1>
+  <p id="bio">Welcome to my page!</p>
+  <section id="links"></section>
+  <footer>Powered by SHERAA ID</footer>
 </main>
+<script>
+async function loadPage(){
+  const {data:profile}=await supabaseClient
+    .from("site_profile").select("*").eq("id","main").single();
+
+  if(profile){
+    document.getElementById("name").textContent=profile.display_name;
+    document.getElementById("bio").textContent=profile.bio||"";
+    const avatar=document.getElementById("avatar");
+    if(profile.avatar_url){
+      avatar.innerHTML=`<img src="${profile.avatar_url}" alt="Foto profil">`;
+    }else{
+      avatar.textContent=(profile.display_name||"S").charAt(0).toUpperCase();
+    }
+  }
+
+  const {data:items,error}=await supabaseClient
+    .from("links").select("*").eq("is_active",true)
+    .order("position",{ascending:true});
+
+  const box=document.getElementById("links");
+  if(error){box.textContent="Gagal memuat link.";return;}
+
+  box.replaceChildren();
+  for(const item of items||[]){
+    const a=document.createElement("a");
+    a.className="link";
+    a.href=item.url;
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    a.textContent=(item.icon||"🔗")+"  "+item.title;
+    a.addEventListener("click",()=>{
+      supabaseClient.rpc("track_link_click",{p_link_id:item.id});
+    });
+    box.appendChild(a);
+  }
+}
+loadPage();
+</script>
 </body>
 </html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHERAA ID ADMIN</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+</head>
+<body>
+<main class="container">
+<h1>SHERAA ID ADMIN</h1>
+
+<section id="login">
+<input id="email" type="email" placeholder="Email admin">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+<p id="message"></p>
+</section>
+
+<section id="panel" hidden>
+<h2>Pengaturan Profil</h2>
+<input id="displayName" placeholder="Nama tampilan">
+<input id="bioInput" placeholder="Bio">
+<input id="avatarUrl" placeholder="URL foto profil">
+<button onclick="saveProfile()">SIMPAN PROFIL</button>
+
+<hr>
+<h2>Tambah Link</h2>
+<input id="titleInput" placeholder="Nama link">
+<input id="urlInput" placeholder="https://...">
+<input id="iconInput" placeholder="Emoji, contoh 🔗">
+<button onclick="addLink()">TAMBAH LINK</button>
+
+<h2>Daftar Link</h2>
+<div id="linkList"></div>
+<button onclick="logout()">LOGOUT</button>
+<p id="message2"></p>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+async function login(){
+ const {error}=await supabaseClient.auth.signInWithPassword({
+  email:$("email").value,password:$("password").value
+ });
+ if(error){$("message").textContent=error.message;return;}
+ await checkAdmin();
+}
+async function checkAdmin(){
+ const {data:{user}}=await supabaseClient.auth.getUser();
+ if(!user)return;
+ const {data}=await supabaseClient.from("admin_users")
+  .select("user_id").eq("user_id",user.id).maybeSingle();
+ if(!data){
+  $("message").textContent="Akun ini bukan admin.";
+  await supabaseClient.auth.signOut();return;
+ }
+ $("login").hidden=true;$("panel").hidden=false;
+ await loadAdmin();
+}
+async function loadAdmin(){
+ const {data:p}=await supabaseClient.from("site_profile")
+  .select("*").eq("id","main").single();
+ if(p){
+  $("displayName").value=p.display_name||"";
+  $("bioInput").value=p.bio||"";
+  $("avatarUrl").value=p.avatar_url||"";
+ }
+ const {data:items}=await supabaseClient.from("links")
+  .select("*").order("position");
+ $("linkList").replaceChildren();
+ for(const item of items||[]){
+  const div=document.createElement("div");
+  div.className="link";
+  const label=document.createElement("span");
+  label.textContent=(item.icon||"🔗")+" "+item.title;
+  const del=document.createElement("button");
+  del.textContent="HAPUS";
+  del.onclick=()=>deleteLink(item.id);
+  div.append(label,del);
+  $("linkList").appendChild(div);
+ }
+}
+async function saveProfile(){
+ const {error}=await supabaseClient.from("site_profile").update({
+  display_name:$("displayName").value,
+  bio:$("bioInput").value,
+  avatar_url:$("avatarUrl").value,
+  updated_at:new Date().toISOString()
+ }).eq("id","main");
+ $("message2").textContent=error?error.message:"Profil berhasil disimpan.";
+}
+async function addLink(){
+ const title=$("titleInput").value.trim();
+ const url=$("urlInput").value.trim();
+ if(!title||!/^https?:\/\//i.test(url)){
+  $("message2").textContent="Isi nama dan URL yang valid.";
+  return;
+ }
+ const {data:items}=await supabaseClient.from("links").select("position").order("position",{ascending:false}).limit(1);
+ const position=(items?.[0]?.position??-1)+1;
+ const {error}=await supabaseClient.from("links").insert({
+  title,url,icon:$("iconInput").value||"🔗",position
+ });
+ $("message2").textContent=error?error.message:"Link ditambahkan.";
+ if(!error){$("titleInput").value="";$("urlInput").value="";$("iconInput").value="";await loadAdmin();}
+}
+async function deleteLink(id){
+ if(!confirm("Hapus link ini?"))return;
+ const {error}=await supabaseClient.from("links").delete().eq("id",id);
+ $("message2").textContent=error?error.message:"Link dihapus.";
+ await loadAdmin();
+}
+async function logout(){
+ await supabaseClient.auth.signOut();
+ location.reload();
+}
+checkAdmin();
+</script>
+</body>
+</html>
