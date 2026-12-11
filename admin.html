@@ -31,7 +31,18 @@
 <input id="titleInput" placeholder="Nama link">
 <input id="urlInput" placeholder="https://...">
 <input id="iconInput" placeholder="Emoji, contoh 🔗">
-<button onclick="addLink()">TAMBAH LINK</button>
+<button onclick="addLink()">TAMBAH LINK</button>\n
+<hr>
+<h2>Dashboard Statistik</h2>
+<div id="statsDashboard">
+  <div class="link">Total Link Aktif: <b id="totalLinks">0</b></div>
+  <div class="link">Total Klik: <b id="totalClicks">0</b></div>
+  <div class="link">Link Terpopuler: <b id="popularLink">Belum ada</b></div>
+  <h3>Klik Setiap Link</h3>
+  <div id="linkStats">Memuat statistik...</div>
+  <button onclick="loadAdmin()">REFRESH STATISTIK</button>
+</div>
+
 
 <hr>
 <h2>Daftar Link</h2>
@@ -98,7 +109,7 @@ async function loadAdmin(){
   return;
  }
 
- $("linkList").replaceChildren();
+ $("linkList").replaceChildren();\n await loadStats(items||[]);
 
  for(let i=0;i<(items||[]).length;i++){
   const item=items[i];
@@ -128,6 +139,61 @@ async function loadAdmin(){
 
   div.append(label,up,down,edit,del);
   $("linkList").appendChild(div);
+ }
+}
+
+
+async function loadStats(items){
+ const active=(items||[]).filter(x=>x.is_active!==false);
+ $("totalLinks").textContent=active.length;
+
+ const {count,error:countError}=await supabaseClient
+  .from("click_events")
+  .select("id",{count:"exact",head:true});
+
+ if(countError){
+  $("linkStats").textContent="Gagal memuat statistik: "+countError.message;
+  return;
+ }
+
+ const {data:events,error}=await supabaseClient
+  .from("click_events").select("link_id");
+
+ if(error){
+  $("linkStats").textContent="Gagal memuat klik: "+error.message;
+  return;
+ }
+
+ const counts={};
+ for(const event of events||[]){
+  counts[event.link_id]=(counts[event.link_id]||0)+1;
+ }
+
+ $("totalClicks").textContent=count??0;
+
+ const ranked=active.map(item=>({
+  title:item.title,
+  clicks:counts[item.id]||0
+ })).sort((a,b)=>b.clicks-a.clicks);
+
+ $("popularLink").textContent=
+  ranked.length && ranked[0].clicks>0
+   ? ranked[0].title
+   : "Belum ada klik";
+
+ const list=$("linkStats");
+ list.replaceChildren();
+
+ if(!ranked.length){
+  list.textContent="Belum ada link.";
+  return;
+ }
+
+ for(const item of ranked){
+  const row=document.createElement("div");
+  row.className="link";
+  row.textContent=item.title+" — "+item.clicks+" klik";
+  list.appendChild(row);
  }
 }
 
