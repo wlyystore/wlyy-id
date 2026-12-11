@@ -218,3 +218,84 @@ footer {
     transition: none !important;
   }
 }
+
+/* Welcome label */
+.welcome-label {
+  display: inline-block;
+  margin-bottom: 30px;
+  padding: 9px 17px;
+  color: #d8b4fe;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  border: 1px solid rgba(168,85,247,.6);
+  border-radius: 30px;
+  background: rgba(88,28,135,.18);
+  box-shadow: 0 0 15px rgba(168,85,247,.2);
+  animation: labelGlow 3s infinite alternate;
+}
+
+/* Loading screen */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  background: #05030d;
+  transition: opacity .5s, visibility .5s;
+}
+
+.loader-ring {
+  width: 55px;
+  height: 55px;
+  border: 3px solid rgba(168,85,247,.2);
+  border-top-color: #00e5ff;
+  border-right-color: #a855f7;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  box-shadow: 0 0 18px rgba(168,85,247,.35);
+}
+
+.loader-text {
+  color: #d8b4fe;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  text-shadow: 0 0 12px #a855f7;
+}
+
+.loader-sub {
+  color: #77718d;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+.loader-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes labelGlow {
+  from { box-shadow: 0 0 8px rgba(168,85,247,.2); }
+  to { box-shadow: 0 0 20px rgba(0,229,255,.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-ring, .welcome-label {
+    animation: none;
+  }
+}
+
+footer span {
+  color: #00e5ff;
+  text-shadow: 0 0 10px #00e5ff;
+}

@@ -3,57 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SHERAA ID</title>
+<meta name="theme-color" content="#05030d">
+<meta name="description" content="WLYY DIGITAL - Your digital links in one place.">
+<title>WLYY DIGITAL</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
 </head>
 <body>
+
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text">WLYY DIGITAL</div>
+  <div class="loader-sub">INITIALIZING...</div>
+</div>
+
 <main class="container">
-  <div class="avatar" id="avatar">S</div>
-  <h1 id="name">SHERAA ID</h1>
+  <div class="welcome-label">✦ WELCOME TO WLYY DIGITAL ✦</div>
+
+  <div class="avatar" id="avatar">W</div>
+
+  <h1 id="name">WLYY DIGITAL</h1>
   <p id="bio">Welcome to my page!</p>
+
   <section id="links"></section>
-  <footer>Powered by WLYY DIGITAL</footer>
+
+  <footer>POWERED BY WLYY DIGITAL <span>✦</span></footer>
 </main>
+
 <script>
 async function loadPage(){
-  const {data:profile}=await supabaseClient
-    .from("site_profile").select("*").eq("id","main").single();
+  const box = document.getElementById("links");
 
-  if(profile){
-    document.getElementById("name").textContent=profile.display_name;
-    document.getElementById("bio").textContent=profile.bio||"";
-    const avatar=document.getElementById("avatar");
-    if(profile.avatar_url){
-      avatar.innerHTML=`<img src="${profile.avatar_url}" alt="Foto profil">`;
-    }else{
-      avatar.textContent=(profile.display_name||"S").charAt(0).toUpperCase();
+  try {
+    const {data:profile} = await supabaseClient
+      .from("site_profile")
+      .select("*")
+      .eq("id","main")
+      .single();
+
+    if(profile){
+      document.getElementById("name").textContent =
+        profile.display_name || "WLYY DIGITAL";
+
+      document.getElementById("bio").textContent =
+        profile.bio || "";
+
+      const avatar = document.getElementById("avatar");
+
+      if(profile.avatar_url){
+        const img = document.createElement("img");
+        img.src = profile.avatar_url;
+        img.alt = "Foto profil";
+        avatar.replaceChildren(img);
+      } else {
+        avatar.textContent =
+          (profile.display_name || "W").charAt(0).toUpperCase();
+      }
     }
-  }
 
-  const {data:items,error}=await supabaseClient
-    .from("links").select("*").eq("is_active",true)
-    .order("position",{ascending:true});
+    const {data:items,error} = await supabaseClient
+      .from("links")
+      .select("*")
+      .eq("is_active",true)
+      .order("position",{ascending:true});
 
-  const box=document.getElementById("links");
-  if(error){box.textContent="Gagal memuat link.";return;}
+    if(error){
+      box.textContent = "Gagal memuat link.";
+      return;
+    }
 
-  box.replaceChildren();
-  for(const item of items||[]){
-    const a=document.createElement("a");
-    a.className="link";
-    a.href=item.url;
-    a.target="_blank";
-    a.rel="noopener noreferrer";
-    a.textContent=(item.icon||"🔗")+"  "+item.title;
-    a.addEventListener("click",()=>{
-      supabaseClient.rpc("track_link_click",{p_link_id:item.id});
-    });
-    box.appendChild(a);
+    box.replaceChildren();
+
+    for(const item of items || []){
+      const a = document.createElement("a");
+      a.className = "link";
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = (item.icon || "🔗") + "  " + item.title;
+
+      a.addEventListener("click",()=>{
+        supabaseClient.rpc("track_link_click",{
+          p_link_id:item.id
+        });
+      });
+
+      box.appendChild(a);
+    }
+
+  } catch(error) {
+    console.error(error);
+    box.textContent = "Terjadi kesalahan saat memuat halaman.";
+  } finally {
+    document.getElementById("loader").classList.add("loader-hidden");
   }
 }
+
 loadPage();
 </script>
+
 </body>
 </html>
