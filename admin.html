@@ -109,7 +109,8 @@ async function loadAdmin(){
   return;
  }
 
- $("linkList").replaceChildren();\n await loadStats(items||[]);
+ $("linkList").replaceChildren();
+ await loadStats(items||[]);
 
  for(let i=0;i<(items||[]).length;i++){
   const item=items[i];
