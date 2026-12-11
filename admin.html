@@ -135,7 +135,63 @@ input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa18}
  .link-row .actions{width:100%;padding-left:48px}
  .login-card{padding:25px}
 }
-</style>
+
+/* MOBILE FULLSCREEN NAVIGATION */
+.menu-toggle{
+ display:none;background:#211a32;color:white;
+ border:1px solid #44345f;border-radius:11px;
+ width:44px;height:42px;font-size:22px;
+ align-items:center;justify-content:center;
+}
+.menu-overlay{display:none}
+.top-heading{min-width:0}
+@media(max-width:850px){
+ .sidebar{
+  width:270px!important;
+  padding:24px 18px!important;
+  transform:translateX(-105%);
+  transition:transform .25s ease;
+  box-shadow:15px 0 45px #0008;
+ }
+ .sidebar.open{transform:translateX(0)}
+ .brand{justify-content:flex-start!important}
+ .brand-text{display:block!important}
+ .nav-label{display:block!important}
+ .nav{
+  justify-content:flex-start!important;
+  padding:14px 13px!important;
+  gap:13px!important;
+ }
+ .nav span{display:inline!important}
+ .nav span:last-child{display:inline!important}
+ .sidebar-bottom{left:18px!important;right:18px!important}
+ .sidebar-bottom .logout-text{display:inline!important}
+ .main{
+  margin-left:0!important;
+  width:100%!important;
+  max-width:none!important;
+  padding:22px 16px!important;
+ }
+ .menu-toggle{display:flex}
+ .topbar{justify-content:flex-start;gap:13px}
+ .top-heading{flex:1}
+ .admin-chip{white-space:nowrap}
+ .menu-overlay{
+  display:block;position:fixed;inset:0;
+  background:#0009;z-index:4;
+  opacity:0;visibility:hidden;
+  transition:opacity .25s ease;
+ }
+ .menu-overlay.show{opacity:1;visibility:visible}
+}
+@media(max-width:420px){
+ .main{padding:18px 12px!important}
+ .topbar{gap:9px}
+ .topbar h1{font-size:19px}
+ .topbar p{font-size:11px}
+ .admin-chip{font-size:9px;padding:7px}
+}
+\n</style>
 </head>
 
 <body>
@@ -175,10 +231,12 @@ input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa18}
    <button class="nav" id="logoutButton"><span>⇥</span><span class="logout-text">Logout</span></button>
   </div>
  </aside>
+ <div id="menuOverlay" class="menu-overlay"></div>
 
  <main class="main">
   <header class="topbar">
-   <div><h1 id="pageTitle">Dashboard</h1><p>Kelola WLYY DIGITAL dari satu tempat.</p></div>
+   <button id="menuToggle" class="menu-toggle" aria-label="Buka menu">☰</button>
+   <div class="top-heading"><h1 id="pageTitle">Dashboard</h1><p>Kelola WLYY DIGITAL dari satu tempat.</p></div>
    <div class="admin-chip">● ADMIN PANEL</div>
   </header>
 
@@ -272,6 +330,22 @@ function showPage(name){
 document.querySelectorAll(".nav[data-page]").forEach(btn=>{
  btn.addEventListener("click",()=>showPage(btn.dataset.page));
 });
+
+const menuToggle=$("menuToggle");
+const menuOverlay=$("menuOverlay");
+function closeMenu(){
+ document.querySelector(".sidebar").classList.remove("open");
+ menuOverlay.classList.remove("show");
+}
+menuToggle.addEventListener("click",()=>{
+ document.querySelector(".sidebar").classList.toggle("open");
+ menuOverlay.classList.toggle("show");
+});
+menuOverlay.addEventListener("click",closeMenu);
+document.querySelectorAll(".nav[data-page]").forEach(btn=>{
+ btn.addEventListener("click",closeMenu);
+});
+
 
 async function checkAdmin(){
  try{
