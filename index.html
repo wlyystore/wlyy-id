@@ -12,14 +12,8 @@
 </head>
 <body>
 
-<div id="loader">
-  <div class="loader-ring"></div>
-  <div class="loader-text">WLYY DIGITAL</div>
-  <div class="loader-sub">INITIALIZING...</div>
-</div>
 
 <main class="container">
-  <div class="welcome-label">✦ WELCOME TO WLYY DIGITAL ✦</div>
 
   <div class="avatar" id="avatar">W</div>
 
@@ -96,7 +90,6 @@ async function loadPage(){
     console.error(error);
     box.textContent = "Terjadi kesalahan saat memuat halaman.";
   } finally {
-    document.getElementById("loader").classList.add("loader-hidden");
   }
 }
 
