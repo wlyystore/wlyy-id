@@ -100,12 +100,23 @@ async function loadAdmin(){
 
  $("linkList").replaceChildren();
 
- for(const item of items||[]){
+ for(let i=0;i<(items||[]).length;i++){
+  const item=items[i];
   const div=document.createElement("div");
   div.className="link";
 
   const label=document.createElement("span");
   label.textContent=(item.icon||"🔗")+" "+item.title;
+
+  const up=document.createElement("button");
+  up.textContent="⬆️";
+  up.disabled=i===0;
+  up.onclick=()=>moveLink(items,i,-1);
+
+  const down=document.createElement("button");
+  down.textContent="⬇️";
+  down.disabled=i===items.length-1;
+  down.onclick=()=>moveLink(items,i,1);
 
   const edit=document.createElement("button");
   edit.textContent="EDIT";
@@ -115,7 +126,7 @@ async function loadAdmin(){
   del.textContent="HAPUS";
   del.onclick=()=>deleteLink(item.id);
 
-  div.append(label,edit,del);
+  div.append(label,up,down,edit,del);
   $("linkList").appendChild(div);
  }
 }
@@ -198,6 +209,40 @@ async function editLink(item){
   :"Link berhasil diperbarui.";
 
  if(!error)await loadAdmin();
+}
+
+async function moveLink(items,index,direction){
+ const other=items[index+direction];
+ const current=items[index];
+ if(!other)return;
+
+ const temporaryPosition=-(Date.now());
+
+ const first=await supabaseClient.from("links")
+  .update({position:temporaryPosition}).eq("id",current.id);
+ if(first.error){
+  $("message2").textContent=first.error.message;
+  return;
+ }
+
+ const second=await supabaseClient.from("links")
+  .update({position:current.position}).eq("id",other.id);
+ if(second.error){
+  $("message2").textContent=second.error.message;
+  await loadAdmin();
+  return;
+ }
+
+ const third=await supabaseClient.from("links")
+  .update({position:other.position}).eq("id",current.id);
+ if(third.error){
+  $("message2").textContent=third.error.message;
+  await loadAdmin();
+  return;
+ }
+
+ $("message2").textContent="Urutan link berhasil diubah.";
+ await loadAdmin();
 }
 
 async function deleteLink(id){
