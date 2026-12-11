@@ -3,354 +3,530 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WLYY DIGITAL ADMIN</title>
-<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#090711">
+<title>WLYY DIGITAL — Admin</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+
+<style>
+:root{
+ --bg:#090711;--panel:#12101d;--panel2:#191527;
+ --border:#29243b;--purple:#a78bfa;--pink:#e879f9;
+ --text:#f5f3ff;--muted:#9690aa;--red:#fb7185;
+ --green:#4ade80;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:
+ radial-gradient(ellipse at 10% 0%,#29164a 0,transparent 38%),
+ radial-gradient(ellipse at 100% 70%,#1c1539 0,transparent 35%),
+ var(--bg);
+ color:var(--text);font-family:Inter,Arial,sans-serif;
+ min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;position:fixed;inset:0 auto 0 0;
+ padding:25px 17px;background:#0d0b16eF;
+ border-right:1px solid var(--border);
+ backdrop-filter:blur(20px);z-index:5;
+}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:40px}
+.logo{
+ width:43px;height:43px;border-radius:14px;
+ display:grid;place-items:center;font-weight:900;
+ background:linear-gradient(135deg,#8b5cf6,#d946ef);
+ box-shadow:0 0 25px #a855f755;
+}
+.brand strong{font-size:15px;letter-spacing:1px}
+.brand small{display:block;color:var(--muted);margin-top:4px}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:2px;margin:22px 10px 10px}
+.nav{
+ width:100%;padding:13px 12px;border:0;border-radius:11px;
+ color:#aaa4bc;background:transparent;text-align:left;
+ margin:3px 0;display:flex;gap:12px;align-items:center;
+}
+.nav:hover,.nav.active{background:#29203f;color:white}
+.nav.active{box-shadow:inset 3px 0 var(--purple)}
+.sidebar-bottom{position:absolute;bottom:22px;left:17px;right:17px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:32px;max-width:1500px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
+.topbar h1{font-size:25px;margin:0}
+.topbar p{font-size:13px;color:var(--muted);margin:7px 0 0}
+.admin-chip{padding:10px 14px;border:1px solid var(--border);border-radius:30px;color:#d8ccff;font-size:12px}
+.section{display:none}
+.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.card,.box{
+ background:linear-gradient(145deg,#191527eF,#100e19);
+ border:1px solid var(--border);border-radius:17px;padding:20px;
+ box-shadow:0 12px 35px #0002;
+}
+.card-label{font-size:12px;color:var(--muted)}
+.card-value{font-size:30px;font-weight:800;margin-top:13px}
+.card-icon{float:right;font-size:21px;color:var(--purple)}
+.box{margin-bottom:18px}
+.box h2{font-size:16px;margin:0 0 6px}
+.sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.field{margin:13px 0}
+.field label{display:block;font-size:12px;color:#bcb5ce;margin-bottom:8px}
+input{
+ width:100%;padding:13px 14px;border-radius:11px;
+ border:1px solid var(--border);background:#0c0a14;
+ color:white;outline:none;
+}
+input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa18}
+.btn{
+ border:0;border-radius:10px;padding:12px 16px;
+ color:white;background:linear-gradient(110deg,#7c3aed,#a855f7);
+ font-weight:700;font-size:12px;
+}
+.btn:hover{filter:brightness(1.15)}
+.btn.secondary{background:#29243a;border:1px solid #39314d}
+.btn.danger{background:#51202f;color:#fecdd3}
+.btn.small{padding:9px 11px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.status{padding:12px 14px;border-radius:10px;background:#211a32;color:#d8ccff;font-size:12px;margin:14px 0;overflow-wrap:anywhere}
+.status.error{background:#3b1826;color:#fecdd3}
+.status.success{background:#143326;color:#bbf7d0}
+.link-row{
+ display:flex;align-items:center;gap:12px;padding:13px 0;
+ border-bottom:1px solid var(--border);
+}
+.link-row:last-child{border-bottom:0}
+.link-icon{width:38px;height:38px;display:grid;place-items:center;background:#28203b;border-radius:11px}
+.link-info{flex:1;min-width:0}
+.link-info strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.link-info small{color:var(--muted);font-size:11px}
+.statbar{height:7px;background:#29243a;border-radius:10px;margin-top:9px;overflow:hidden}
+.statbar div{height:100%;background:linear-gradient(90deg,#8b5cf6,#e879f9);border-radius:10px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{
+ width:100%;max-width:420px;padding:35px;
+ background:#151222ed;border:1px solid #3a3052;border-radius:23px;
+ box-shadow:0 25px 90px #0009;
+}
+.login-card .logo{margin-bottom:20px;width:54px;height:54px}
+.login-card h1{font-size:25px;margin:0}
+.login-card p{color:var(--muted);font-size:13px;line-height:1.6}
+.login-card .btn{width:100%;margin-top:12px}
+.empty{color:var(--muted);font-size:13px;padding:18px 0}
+@media(max-width:850px){
+ .sidebar{width:68px;padding:20px 9px}
+ .brand{justify-content:center}.brand-text,.nav-label,.nav span,.sidebar-bottom .logout-text{display:none}
+ .nav{justify-content:center;padding:14px 5px;font-size:18px}
+ .sidebar-bottom{left:9px;right:9px}
+ .main{margin-left:68px;width:calc(100% - 68px);padding:22px 16px}
+}
+@media(max-width:600px){
+ .cards{grid-template-columns:1fr}
+ .grid2{grid-template-columns:1fr}
+ .main{padding:20px 12px}
+ .topbar h1{font-size:20px}
+ .admin-chip{font-size:10px;padding:8px}
+ .link-row{flex-wrap:wrap}
+ .link-info{min-width:calc(100% - 55px)}
+ .link-row .actions{width:100%;padding-left:48px}
+ .login-card{padding:25px}
+}
+</style>
 </head>
+
 <body>
-<main class="container">
-<h1>WLYY DIGITAL ADMIN</h1>
 
-<section id="login">
-<input id="email" type="email" placeholder="Email admin">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">LOGIN</button>
-<p id="message"></p>
-</section>
-
-<section id="panel" hidden>
-<h2>Pengaturan Profil</h2>
-<input id="displayName" placeholder="Nama tampilan">
-<input id="bioInput" placeholder="Bio">
-<input id="avatarUrl" placeholder="URL foto profil">
-<button onclick="saveProfile()">SIMPAN PROFIL</button>
-
-<hr>
-<h2>Tambah Link</h2>
-<input id="titleInput" placeholder="Nama link">
-<input id="urlInput" placeholder="https://...">
-<input id="iconInput" placeholder="Emoji, contoh 🔗">
-<button onclick="addLink()">TAMBAH LINK</button>\n
-<hr>
-<h2>Dashboard Statistik</h2>
-<div id="statsDashboard">
-  <div class="link">Total Link Aktif: <b id="totalLinks">0</b></div>
-  <div class="link">Total Klik: <b id="totalClicks">0</b></div>
-  <div class="link">Link Terpopuler: <b id="popularLink">Belum ada</b></div>
-  <h3>Klik Setiap Link</h3>
-  <div id="linkStats">Memuat statistik...</div>
-  <button onclick="loadAdmin()">REFRESH STATISTIK</button>
+<div id="loginScreen" class="login-wrap">
+ <div class="login-card">
+  <div class="logo">W</div>
+  <h1>WLYY DIGITAL</h1>
+  <p>ADMIN CONTROL PANEL<br>Masuk untuk mengelola halaman publik kamu.</p>
+  <form id="loginForm">
+   <div class="field">
+    <label>Email Admin</label>
+    <input id="email" type="email" placeholder="Email admin" required autocomplete="username">
+   </div>
+   <div class="field">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password" required autocomplete="current-password">
+   </div>
+   <button class="btn" id="loginButton" type="submit">LOGIN KE DASHBOARD</button>
+  </form>
+  <div id="loginMessage" class="status hidden"></div>
+ </div>
 </div>
 
+<div id="adminApp" class="layout hidden">
+ <aside class="sidebar">
+  <div class="brand">
+   <div class="logo">W</div>
+   <div class="brand-text"><strong>WLYY DIGITAL</strong><small>Admin workspace</small></div>
+  </div>
+  <div class="nav-label">MENU UTAMA</div>
+  <button class="nav active" data-page="dashboard"><span>▦</span><span>Dashboard</span></button>
+  <button class="nav" data-page="profile"><span>◉</span><span>Profil</span></button>
+  <button class="nav" data-page="links"><span>↗</span><span>Kelola Link</span></button>
+  <button class="nav" data-page="statistics"><span>▥</span><span>Statistik</span></button>
+  <div class="sidebar-bottom">
+   <button class="nav" id="logoutButton"><span>⇥</span><span class="logout-text">Logout</span></button>
+  </div>
+ </aside>
 
-<hr>
-<h2>Daftar Link</h2>
-<div id="linkList"></div>
+ <main class="main">
+  <header class="topbar">
+   <div><h1 id="pageTitle">Dashboard</h1><p>Kelola WLYY DIGITAL dari satu tempat.</p></div>
+   <div class="admin-chip">● ADMIN PANEL</div>
+  </header>
 
-<button onclick="logout()">LOGOUT</button>
-<p id="message2"></p>
-</section>
-</main>
+  <section id="page-dashboard" class="section active">
+   <div class="cards">
+    <div class="card"><span class="card-icon">↗</span><div class="card-label">Total Link Aktif</div><div class="card-value" id="dashLinks">0</div></div>
+    <div class="card"><span class="card-icon">◉</span><div class="card-label">Total Klik</div><div class="card-value" id="dashClicks">0</div></div>
+    <div class="card"><span class="card-icon">★</span><div class="card-label">Link Terpopuler</div><div class="card-value" style="font-size:19px" id="dashPopular">—</div></div>
+   </div>
+   <div class="box">
+    <h2>Ringkasan Aktivitas</h2>
+    <div class="sub">Statistik link dari database Supabase.</div>
+    <div id="dashTopLinks"><div class="empty">Memuat data...</div></div>
+   </div>
+   <button class="btn secondary" id="refreshDashboard">↻ REFRESH DATA</button>
+  </section>
+
+  <section id="page-profile" class="section">
+   <div class="box">
+    <h2>Pengaturan Profil</h2>
+    <div class="sub">Atur identitas yang tampil di halaman publik.</div>
+    <div class="field"><label>Nama Tampilan</label><input id="displayName" placeholder="Nama tampilan"></div>
+    <div class="field"><label>Bio</label><input id="bioInput" placeholder="Deskripsi singkat"></div>
+    <div class="field"><label>URL Foto Profil</label><input id="avatarUrl" placeholder="https://..."></div>
+    <button class="btn" id="saveProfile">SIMPAN PROFIL</button>
+    <div id="profileMessage" class="status hidden"></div>
+   </div>
+  </section>
+
+  <section id="page-links" class="section">
+   <div class="box">
+    <h2>Tambah Link Baru</h2>
+    <div class="sub">Tambahkan tautan ke halaman publik kamu.</div>
+    <div class="field"><label>Nama Link</label><input id="newTitle" placeholder="Contoh: Instagram"></div>
+    <div class="field"><label>URL Link</label><input id="newUrl" placeholder="https://..."></div>
+    <div class="field"><label>Ikon / Emoji</label><input id="newIcon" placeholder="🔗"></div>
+    <button class="btn" id="addLink">+ TAMBAH LINK</button>
+    <div id="linkMessage" class="status hidden"></div>
+   </div>
+   <div class="box">
+    <h2>Daftar Link</h2>
+    <div class="sub">Edit, hapus, dan ubah posisi tautan.</div>
+    <div id="linkList"><div class="empty">Memuat link...</div></div>
+   </div>
+  </section>
+
+  <section id="page-statistics" class="section">
+   <div class="cards">
+    <div class="card"><span class="card-icon">↗</span><div class="card-label">Link Aktif</div><div class="card-value" id="statLinks">0</div></div>
+    <div class="card"><span class="card-icon">◉</span><div class="card-label">Total Klik</div><div class="card-value" id="statClicks">0</div></div>
+    <div class="card"><span class="card-icon">★</span><div class="card-label">Terpopuler</div><div class="card-value" style="font-size:19px" id="statPopular">—</div></div>
+   </div>
+   <div class="box">
+    <h2>Performa Setiap Link</h2>
+    <div class="sub">Urutan berdasarkan jumlah klik terbanyak.</div>
+    <div id="fullStats"><div class="empty">Memuat statistik...</div></div>
+   </div>
+  </section>
+  <div id="globalMessage" class="status hidden"></div>
+ </main>
+</div>
 
 <script>
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+let linksCache=[];
+let clickCache=[];
 
-async function login(){
- const message=$("message");
- message.textContent="Menghubungkan ke Supabase...";
-
- try {
-  if(!window.supabase || typeof supabaseClient === "undefined"){
-   throw new Error("Supabase belum berhasil dimuat.");
-  }
-
-  const email=$("email").value.trim();
-  const password=$("password").value;
-
-  if(!email || !password){
-   throw new Error("Email dan password wajib diisi.");
-  }
-
-  const {error}=await supabaseClient.auth.signInWithPassword({
-   email:email,
-   password:password
-  });
-
-  if(error) throw error;
-
-  message.textContent="Login berhasil. Memeriksa akun admin...";
-  await checkAdmin();
-
- } catch(error) {
-  message.textContent="Login gagal: "+error.message;
- }
+function message(id,text,type=""){
+ const el=$(id);
+ if(!el)return;
+ el.textContent=text;
+ el.className="status"+(type?" "+type:"");
+ el.classList.remove("hidden");
 }
+
+function hideMessage(id){
+ const el=$(id);
+ if(el)el.classList.add("hidden");
+}
+
+function showPage(name){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ $("page-"+name).classList.add("active");
+ document.querySelectorAll(".nav[data-page]").forEach(x=>{
+  x.classList.toggle("active",x.dataset.page===name);
+ });
+ const titles={dashboard:"Dashboard",profile:"Pengaturan Profil",links:"Kelola Link",statistics:"Statistik"};
+ $("pageTitle").textContent=titles[name]||"Dashboard";
+}
+
+document.querySelectorAll(".nav[data-page]").forEach(btn=>{
+ btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
 
 async function checkAdmin(){
- const {data:{user}} = await supabaseClient.auth.getUser();
- if(!user)return;
-
- const {data,error} = await supabaseClient.from("admin_users")
-  .select("user_id").eq("user_id",user.id).maybeSingle();
-
- if(error || !data){
-  $("message").textContent="Akun ini bukan admin.";
-  await supabaseClient.auth.signOut();
-  return;
+ try{
+  const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+  if(authError||!user)return;
+  const {data,error}=await supabaseClient.from("admin_users")
+   .select("user_id").eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  if(!data){
+   await supabaseClient.auth.signOut();
+   message("loginMessage","Akun berhasil login, tetapi belum terdaftar sebagai admin.","error");
+   return;
+  }
+  $("loginScreen").classList.add("hidden");
+  $("adminApp").classList.remove("hidden");
+  await loadAdmin();
+ }catch(e){
+  message("loginMessage","Gagal memeriksa akses: "+e.message,"error");
  }
-
- $("login").hidden=true;
- $("panel").hidden=false;
- await loadAdmin();
 }
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("loginButton");
+ btn.disabled=true;
+ btn.textContent="MEMERIKSA...";
+ hideMessage("loginMessage");
+ try{
+  if(!window.supabase||typeof supabaseClient==="undefined"){
+   throw new Error("Library Supabase belum dimuat. Periksa koneksi internet.");
+  }
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  await checkAdmin();
+ }catch(err){
+  message("loginMessage","Login gagal: "+err.message,"error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent="LOGIN KE DASHBOARD";
+ }
+});
 
 async function loadAdmin(){
- const {data:p,error:profileError} = await supabaseClient.from("site_profile")
-  .select("*").eq("id","main").single();
-
- if(profileError){
-  $("message2").textContent=profileError.message;
-  return;
- }
-
- if(p){
-  $("displayName").value=p.display_name||"";
-  $("bioInput").value=p.bio||"";
-  $("avatarUrl").value=p.avatar_url||"";
- }
-
- const {data:items,error} = await supabaseClient.from("links")
-  .select("*").order("position");
-
- if(error){
-  $("message2").textContent=error.message;
-  return;
- }
-
- $("linkList").replaceChildren();
- await loadStats(items||[]);
-
- for(let i=0;i<(items||[]).length;i++){
-  const item=items[i];
-  const div=document.createElement("div");
-  div.className="link";
-
-  const label=document.createElement("span");
-  label.textContent=(item.icon||"🔗")+" "+item.title;
-
-  const up=document.createElement("button");
-  up.textContent="⬆️";
-  up.disabled=i===0;
-  up.onclick=()=>moveLink(items,i,-1);
-
-  const down=document.createElement("button");
-  down.textContent="⬇️";
-  down.disabled=i===items.length-1;
-  down.onclick=()=>moveLink(items,i,1);
-
-  const edit=document.createElement("button");
-  edit.textContent="EDIT";
-  edit.onclick=()=>editLink(item);
-
-  const del=document.createElement("button");
-  del.textContent="HAPUS";
-  del.onclick=()=>deleteLink(item.id);
-
-  div.append(label,up,down,edit,del);
-  $("linkList").appendChild(div);
- }
+ await Promise.all([loadProfile(),loadLinks()]);
 }
 
-
-async function loadStats(items){
- const active=(items||[]).filter(x=>x.is_active!==false);
- $("totalLinks").textContent=active.length;
-
- const {count,error:countError}=await supabaseClient
-  .from("click_events")
-  .select("id",{count:"exact",head:true});
-
- if(countError){
-  $("linkStats").textContent="Gagal memuat statistik: "+countError.message;
-  return;
- }
-
- const {data:events,error}=await supabaseClient
-  .from("click_events").select("link_id");
-
- if(error){
-  $("linkStats").textContent="Gagal memuat klik: "+error.message;
-  return;
- }
-
- const counts={};
- for(const event of events||[]){
-  counts[event.link_id]=(counts[event.link_id]||0)+1;
- }
-
- $("totalClicks").textContent=count??0;
-
- const ranked=active.map(item=>({
-  title:item.title,
-  clicks:counts[item.id]||0
- })).sort((a,b)=>b.clicks-a.clicks);
-
- $("popularLink").textContent=
-  ranked.length && ranked[0].clicks>0
-   ? ranked[0].title
-   : "Belum ada klik";
-
- const list=$("linkStats");
- list.replaceChildren();
-
- if(!ranked.length){
-  list.textContent="Belum ada link.";
-  return;
- }
-
- for(const item of ranked){
-  const row=document.createElement("div");
-  row.className="link";
-  row.textContent=item.title+" — "+item.clicks+" klik";
-  list.appendChild(row);
+async function loadProfile(){
+ const {data,error}=await supabaseClient.from("site_profile")
+  .select("*").eq("id","main").maybeSingle();
+ if(error){message("profileMessage",error.message,"error");return;}
+ if(data){
+  $("displayName").value=data.display_name||"";
+  $("bioInput").value=data.bio||"";
+  $("avatarUrl").value=data.avatar_url||"";
  }
 }
 
 async function saveProfile(){
- const {error} = await supabaseClient.from("site_profile").update({
-  display_name:$("displayName").value,
-  bio:$("bioInput").value,
-  avatar_url:$("avatarUrl").value,
-  updated_at:new Date().toISOString()
- }).eq("id","main");
+ const btn=$("saveProfile");
+ btn.disabled=true;
+ try{
+  const {error}=await supabaseClient.from("site_profile").update({
+   display_name:$("displayName").value.trim(),
+   bio:$("bioInput").value.trim(),
+   avatar_url:$("avatarUrl").value.trim(),
+   updated_at:new Date().toISOString()
+  }).eq("id","main");
+  if(error)throw error;
+  message("profileMessage","Profil berhasil disimpan.","success");
+ }catch(e){message("profileMessage",e.message,"error");}
+ finally{btn.disabled=false;}
+}
+$("saveProfile").addEventListener("click",saveProfile);
 
- $("message2").textContent=error
-  ?error.message
-  :"Profil berhasil disimpan.";
+async function loadLinks(){
+ const {data,error}=await supabaseClient.from("links").select("*").order("position");
+ if(error){message("linkMessage",error.message,"error");return;}
+ linksCache=data||[];
+ renderLinks();
+ await loadStats();
+}
+
+function renderLinks(){
+ const list=$("linkList");
+ list.replaceChildren();
+ if(!linksCache.length){
+  list.innerHTML='<div class="empty">Belum ada link. Tambahkan link pertama kamu.</div>';
+  return;
+ }
+ linksCache.forEach((item,index)=>{
+  const row=document.createElement("div");
+  row.className="link-row";
+  const icon=document.createElement("div");
+  icon.className="link-icon";
+  icon.textContent=item.icon||"🔗";
+  const info=document.createElement("div");
+  info.className="link-info";
+  const title=document.createElement("strong");
+  title.textContent=item.title;
+  const url=document.createElement("small");
+  url.textContent=item.url;
+  info.append(title,url);
+  const actions=document.createElement("div");
+  actions.className="actions";
+  const up=document.createElement("button");
+  up.className="btn secondary small";up.textContent="↑";
+  up.disabled=index===0;up.onclick=()=>moveLink(index,-1);
+  const down=document.createElement("button");
+  down.className="btn secondary small";down.textContent="↓";
+  down.disabled=index===linksCache.length-1;down.onclick=()=>moveLink(index,1);
+  const edit=document.createElement("button");
+  edit.className="btn secondary small";edit.textContent="EDIT";
+  edit.onclick=()=>editLink(item);
+  const del=document.createElement("button");
+  del.className="btn danger small";del.textContent="HAPUS";
+  del.onclick=()=>deleteLink(item.id);
+  actions.append(up,down,edit,del);
+  row.append(icon,info,actions);
+  list.append(row);
+ });
 }
 
 async function addLink(){
- const title=$("titleInput").value.trim();
- const url=$("urlInput").value.trim();
-
+ const title=$("newTitle").value.trim();
+ const url=$("newUrl").value.trim();
+ const icon=$("newIcon").value.trim()||"🔗";
  if(!title||!/^https?:\/\//i.test(url)){
-  $("message2").textContent="Isi nama dan URL yang valid.";
-  return;
+  message("linkMessage","Isi nama dan URL yang valid.","error");return;
  }
-
- const {data:items,error:readError} = await supabaseClient
-  .from("links").select("position")
-  .order("position",{ascending:false}).limit(1);
-
- if(readError){
-  $("message2").textContent=readError.message;
-  return;
- }
-
- const position=(items?.[0]?.position??-1)+1;
-
- const {error} = await supabaseClient.from("links").insert({
-  title,
-  url,
-  icon:$("iconInput").value.trim()||"🔗",
-  position
+ const maxPosition=Math.max(-1,...linksCache.map(x=>Number(x.position)||0));
+ const {error}=await supabaseClient.from("links").insert({
+  title,url,icon,position:maxPosition+1
  });
-
- $("message2").textContent=error
-  ?error.message
-  :"Link berhasil ditambahkan.";
-
- if(!error){
-  $("titleInput").value="";
-  $("urlInput").value="";
-  $("iconInput").value="";
-  await loadAdmin();
- }
+ if(error){message("linkMessage",error.message,"error");return;}
+ $("newTitle").value="";$("newUrl").value="";$("newIcon").value="";
+ message("linkMessage","Link berhasil ditambahkan.","success");
+ await loadLinks();
 }
+$("addLink").addEventListener("click",addLink);
 
 async function editLink(item){
- const title=prompt("Ubah nama link:",item.title);
+ const title=prompt("Nama link:",item.title);
  if(title===null)return;
-
- const url=prompt("Ubah URL link:",item.url);
+ const url=prompt("URL link:",item.url);
  if(url===null)return;
-
- const icon=prompt("Ubah emoji link:",item.icon||"🔗");
+ const icon=prompt("Ikon / Emoji:",item.icon||"🔗");
  if(icon===null)return;
-
  if(!title.trim()||!/^https?:\/\//i.test(url.trim())){
-  $("message2").textContent="Nama atau URL tidak valid.";
-  return;
+  message("linkMessage","Nama atau URL tidak valid.","error");return;
  }
-
  const {error}=await supabaseClient.from("links").update({
-  title:title.trim(),
-  url:url.trim(),
-  icon:icon.trim()||"🔗"
+  title:title.trim(),url:url.trim(),icon:icon.trim()||"🔗"
  }).eq("id",item.id);
-
- $("message2").textContent=error
-  ?error.message
-  :"Link berhasil diperbarui.";
-
- if(!error)await loadAdmin();
-}
-
-async function moveLink(items,index,direction){
- const other=items[index+direction];
- const current=items[index];
- if(!other)return;
-
- const first=await supabaseClient.from("links")
-  .update({position:-1}).eq("id",current.id);
-
- if(first.error){
-  $("message2").textContent=first.error.message;
-  return;
- }
-
- const second=await supabaseClient.from("links")
-  .update({position:current.position}).eq("id",other.id);
-
- if(second.error){
-  $("message2").textContent=second.error.message;
-  await loadAdmin();
-  return;
- }
-
- const third=await supabaseClient.from("links")
-  .update({position:other.position}).eq("id",current.id);
-
- if(third.error){
-  $("message2").textContent=third.error.message;
-  await loadAdmin();
-  return;
- }
-
- $("message2").textContent="Urutan link berhasil diubah.";
- await loadAdmin();
+ if(error){message("linkMessage",error.message,"error");return;}
+ message("linkMessage","Link berhasil diperbarui.","success");
+ await loadLinks();
 }
 
 async function deleteLink(id){
- if(!confirm("Hapus link ini?"))return;
-
- const {error}=await supabaseClient.from("links")
-  .delete().eq("id",id);
-
- $("message2").textContent=error
-  ?error.message
-  :"Link berhasil dihapus.";
-
- if(!error)await loadAdmin();
+ if(!confirm("Yakin ingin menghapus link ini?"))return;
+ const {error}=await supabaseClient.from("links").delete().eq("id",id);
+ if(error){message("linkMessage",error.message,"error");return;}
+ message("linkMessage","Link berhasil dihapus.","success");
+ await loadLinks();
 }
 
-async function logout(){
+async function moveLink(index,direction){
+ const current=linksCache[index];
+ const other=linksCache[index+direction];
+ if(!current||!other)return;
+ const maxPosition=Math.max(...linksCache.map(x=>Number(x.position)||0));
+ const temporary=maxPosition+1;
+ const first=await supabaseClient.from("links").update({position:temporary}).eq("id",current.id);
+ if(first.error){message("linkMessage",first.error.message,"error");return;}
+ const second=await supabaseClient.from("links").update({position:current.position}).eq("id",other.id);
+ if(second.error){message("linkMessage",second.error.message,"error");await loadLinks();return;}
+ const third=await supabaseClient.from("links").update({position:other.position}).eq("id",current.id);
+ if(third.error){message("linkMessage",third.error.message,"error");await loadLinks();return;}
+ message("linkMessage","Urutan link berhasil diubah.","success");
+ await loadLinks();
+}
+
+async function loadStats(){
+ const {data:events,error}=await supabaseClient.from("click_events").select("link_id");
+ if(error){
+  $("dashTopLinks").textContent="Gagal memuat statistik: "+error.message;
+  $("fullStats").textContent="Gagal memuat statistik: "+error.message;
+  return;
+ }
+ clickCache=events||[];
+ const active=linksCache.filter(x=>x.is_active!==false);
+ const counts={};
+ clickCache.forEach(e=>counts[e.link_id]=(counts[e.link_id]||0)+1);
+ const ranked=active.map(x=>({...x,clicks:counts[x.id]||0}))
+  .sort((a,b)=>b.clicks-a.clicks);
+ const total=clickCache.length;
+ const popular=ranked.length&&ranked[0].clicks>0?ranked[0].title:"Belum ada";
+ $("dashLinks").textContent=active.length;
+ $("dashClicks").textContent=total;
+ $("dashPopular").textContent=popular;
+ $("statLinks").textContent=active.length;
+ $("statClicks").textContent=total;
+ $("statPopular").textContent=popular;
+ renderRanked("dashTopLinks",ranked);
+ renderRanked("fullStats",ranked);
+}
+
+function renderRanked(id,ranked){
+ const box=$(id);
+ box.replaceChildren();
+ if(!ranked.length){
+  box.innerHTML='<div class="empty">Belum ada link aktif.</div>';return;
+ }
+ const max=Math.max(1,...ranked.map(x=>x.clicks));
+ ranked.forEach((item,i)=>{
+  const row=document.createElement("div");
+  row.style.margin="15px 0";
+  const line=document.createElement("div");
+  line.style.display="flex";
+  line.style.justifyContent="space-between";
+  line.style.gap="10px";
+  const name=document.createElement("strong");
+  name.style.fontSize="13px";
+  name.textContent=(i+1)+". "+(item.icon||"🔗")+" "+item.title;
+  const count=document.createElement("span");
+  count.style.color="#c4b5fd";
+  count.style.fontSize="12px";
+  count.textContent=item.clicks+" klik";
+  line.append(name,count);
+  const bar=document.createElement("div");
+  bar.className="statbar";
+  const fill=document.createElement("div");
+  fill.style.width=(item.clicks/max*100)+"%";
+  bar.append(fill);
+  row.append(line,bar);
+  box.append(row);
+ });
+}
+
+$("refreshDashboard").addEventListener("click",loadAdmin);
+
+$("logoutButton").addEventListener("click",async()=>{
  await supabaseClient.auth.signOut();
  location.reload();
-}
+});
 
-checkAdmin();
+(async()=>{
+ if(typeof supabaseClient==="undefined"){
+  message("loginMessage","Supabase belum dimuat. Periksa supabase.js dan koneksi internet.","error");
+  return;
+ }
+ await checkAdmin();
+})();
 </script>
 </body>
 </html>
