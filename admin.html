@@ -868,7 +868,7 @@ document.getElementById("saveTheme").addEventListener("click", async () => {
   const value = document.getElementById("hex-"+key).value.trim();
   if (/^#[0-9a-fA-F]{6}$/.test(value)) settings[key] = value;
  });
- const {error} = await supabaseClient.from("site_theme").upsert({id:"main",settings,updated_at:new Date().toISOString()});
+ const {error} = await supabaseClient.from("site_theme").upsert({id:"main",settings});
  document.getElementById("themeMessage").textContent = error ? "Gagal menyimpan: "+error.message : "Warna berhasil disimpan.";
 });
 document.getElementById("resetTheme").addEventListener("click", () => {
