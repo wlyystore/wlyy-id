@@ -57,15 +57,34 @@
 const $ = id => document.getElementById(id);
 
 async function login(){
- const {error} = await supabaseClient.auth.signInWithPassword({
-  email:$("email").value,
-  password:$("password").value
- });
- if(error){
-  $("message").textContent=error.message;
-  return;
+ const message=$("message");
+ message.textContent="Menghubungkan ke Supabase...";
+
+ try {
+  if(!window.supabase || typeof supabaseClient === "undefined"){
+   throw new Error("Supabase belum berhasil dimuat.");
+  }
+
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  if(!email || !password){
+   throw new Error("Email dan password wajib diisi.");
+  }
+
+  const {error}=await supabaseClient.auth.signInWithPassword({
+   email:email,
+   password:password
+  });
+
+  if(error) throw error;
+
+  message.textContent="Login berhasil. Memeriksa akun admin...";
+  await checkAdmin();
+
+ } catch(error) {
+  message.textContent="Login gagal: "+error.message;
  }
- await checkAdmin();
 }
 
 async function checkAdmin(){
