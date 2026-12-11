@@ -6,11 +6,43 @@
   },
   "profile": {
     "name": "Sheraa Utama",
-    "username": "@sheraautama",
-    "bio": "Temukan semua link saya di sini.",
+    "username": "",
+    "bio": "Mau Cari? Atau Jual? Ke market sheraa lah bos.",
     "avatar": "",
     "theme": "dark"
   },
-  "links": [],
-  "clicks": []
+  "links": [
+    {
+      "id": "0c1deb060858fc6e",
+      "title": "Saluran SheraaUtama¹",
+      "url": "https://whatsapp.com/channel/0029VbCOMzeFcow3xQTKay1i",
+      "active": true,
+      "order": 0
+    },
+    {
+      "id": "6114be5c0dc3c96c",
+      "title": "Saluran SheraaUtama²",
+      "url": "https://whatsapp.com/channel/0029Vb5bUvnJJhzYSIFAQD2N",
+      "active": true,
+      "order": 1
+    }
+  ],
+  "clicks": [
+    {
+      "id": "0c1deb060858fc6e",
+      "at": "2026-12-07T19:59:17.675Z"
+    },
+    {
+      "id": "0c1deb060858fc6e",
+      "at": "2026-12-08T00:08:43.695Z"
+    },
+    {
+      "id": "0c1deb060858fc6e",
+      "at": "2026-12-08T00:08:51.533Z"
+    },
+    {
+      "id": "0c1deb060858fc6e",
+      "at": "2026-12-08T00:25:02.394Z"
+    }
+  ]
 }
