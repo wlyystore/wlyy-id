@@ -360,3 +360,61 @@ p {
     animation: none !important;
   }
 }
+
+/* Luxury gold footer */
+footer {
+  position: relative;
+  margin-top: 60px;
+  padding: 25px 0 20px;
+  color: #aeb8ca;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(201,169,110,.2);
+}
+
+footer::before {
+  content: "";
+  display: block;
+  width: 75px;
+  height: 1px;
+  margin: 0 auto 22px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #c9a96e,
+    transparent
+  );
+  box-shadow: 0 0 12px rgba(201,169,110,.5);
+}
+
+footer span {
+  color: #ead5a5;
+  text-shadow: 0 0 12px rgba(201,169,110,.7);
+}
+
+/* Gold decorative profile glow */
+.container::before {
+  content: "";
+  position: absolute;
+  top: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: rgba(201,169,110,.07);
+  filter: blur(65px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Smooth link interaction */
+.link:active {
+  transform: scale(.98);
+  border-color: #ead5a5;
+}
+
+::selection {
+  color: #080d1b;
+  background: #c9a96e;
+}
