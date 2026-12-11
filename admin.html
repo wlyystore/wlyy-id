@@ -282,10 +282,9 @@ async function moveLink(items,index,direction){
  const current=items[index];
  if(!other)return;
 
- const temporaryPosition=-(Date.now());
-
  const first=await supabaseClient.from("links")
-  .update({position:temporaryPosition}).eq("id",current.id);
+  .update({position:-1}).eq("id",current.id);
+
  if(first.error){
   $("message2").textContent=first.error.message;
   return;
@@ -293,6 +292,7 @@ async function moveLink(items,index,direction){
 
  const second=await supabaseClient.from("links")
   .update({position:current.position}).eq("id",other.id);
+
  if(second.error){
   $("message2").textContent=second.error.message;
   await loadAdmin();
@@ -301,6 +301,7 @@ async function moveLink(items,index,direction){
 
  const third=await supabaseClient.from("links")
   .update({position:other.position}).eq("id",current.id);
+
  if(third.error){
   $("message2").textContent=third.error.message;
   await loadAdmin();
