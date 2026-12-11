@@ -599,7 +599,13 @@ $("logoutButton").addEventListener("click",async()=>{
   message("loginMessage","Supabase belum dimuat. Periksa supabase.js dan koneksi internet.","error");
   return;
  }
- await checkAdmin();
+ const {error}=await supabaseClient.auth.signOut({scope:"local"});
+ if(error){
+  message("loginMessage","Gagal mengakhiri sesi sebelumnya: "+error.message,"error");
+  return;
+ }
+ $("loginScreen").classList.remove("hidden");
+ $("adminApp").classList.add("hidden");
 })();
 </script>
 </body>
