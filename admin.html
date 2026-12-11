@@ -644,7 +644,7 @@ function socialIconUrl(platform) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#8b5cf6"/><text x="50" y="68" text-anchor="middle" font-size="65" fill="white">${symbol}</text></svg>`;
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
  }
- return "https://cdn.simpleicons.org/" + slug;
+ return "https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/" + slug + ".svg";
 }
 
 function initSocialOptions() {
