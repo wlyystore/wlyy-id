@@ -346,6 +346,56 @@ select{
     <div class="card"><span class="card-icon">★</span><div class="card-label">Terpopuler</div><div class="card-value" style="font-size:19px" id="statPopular">—</div></div>
    </div>
    <div class="box">
+    <h2>Analitik Trafik</h2>
+    <div class="sub">Pantau aktivitas klik berdasarkan periode.</div>
+    <div class="field">
+     <label>Periode Grafik</label>
+     <select id="analyticsPeriod">
+      <option value="7">7 Hari Terakhir</option>
+      <option value="14">14 Hari Terakhir</option>
+      <option value="30">30 Hari Terakhir</option>
+     </select>
+    </div>
+    <div class="cards">
+     <div class="card">
+      <div class="card-label">Total Klik</div>
+      <div class="card-value" id="analyticsTotal">0</div>
+     </div>
+     <div class="card">
+      <div class="card-label">Rata-rata Klik/Hari</div>
+      <div class="card-value" id="analyticsAverage">0</div>
+     </div>
+     <div class="card">
+      <div class="card-label">Perbandingan</div>
+      <div class="card-value" id="analyticsCompare">—</div>
+     </div>
+    </div>
+    <div style="margin:22px 0">
+     <h3>Grafik Trafik Harian</h3>
+     <div id="trafficChart" style="width:100%;overflow-x:auto">
+      <div class="empty">Memuat grafik...</div>
+     </div>
+    </div>
+    <h3>Rangkuman Periode</h3>
+    <div class="cards">
+     <div class="card">
+      <div class="card-label">7 Hari</div>
+      <div class="card-value" id="summary7">0</div>
+      <div class="sub">Klik</div>
+     </div>
+     <div class="card">
+      <div class="card-label">14 Hari</div>
+      <div class="card-value" id="summary14">0</div>
+      <div class="sub">Klik</div>
+     </div>
+     <div class="card">
+      <div class="card-label">30 Hari</div>
+      <div class="card-value" id="summary30">0</div>
+      <div class="sub">Klik</div>
+     </div>
+    </div>
+   </div>
+   <div class="box">
     <h2>Performa Setiap Link</h2>
     <div class="sub">Urutan berdasarkan jumlah klik terbanyak.</div>
     <div id="fullStats"><div class="empty">Memuat statistik...</div></div>
@@ -626,31 +676,193 @@ async function moveLink(index,direction){
 }
 
 async function loadStats(){
- const {data:events,error}=await supabaseClient.from("click_events")
-  .select("link_id,created_at")
-  .gte("created_at", new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
- if(error){
+ const now = Date.now();
+ const sixtyDaysAgo = new Date(now - 60 * 86400000).toISOString();
+ let events = [];
+ let offset = 0;
+
+ try {
+  while(true){
+   const {data,error} = await supabaseClient
+    .from("click_events")
+    .select("link_id,created_at")
+    .gte("created_at",sixtyDaysAgo)
+    .order("created_at",{ascending:true})
+    .range(offset,offset+999);
+
+   if(error) throw error;
+
+   const batch = data || [];
+   events = events.concat(batch);
+
+   if(batch.length < 1000) break;
+   offset += 1000;
+  }
+ }catch(error){
   $("dashTopLinks").textContent="Gagal memuat statistik: "+error.message;
   $("fullStats").textContent="Gagal memuat statistik: "+error.message;
+  $("trafficChart").textContent="Gagal memuat grafik: "+error.message;
   return;
  }
- clickCache=events||[];
- const active=linksCache.filter(x=>x.is_active!==false);
- const counts={};
- clickCache.forEach(e=>counts[e.link_id]=(counts[e.link_id]||0)+1);
- const ranked=active.map(x=>({...x,clicks:counts[x.id]||0}))
+
+ clickCache = events;
+
+ const active = linksCache.filter(x=>x.is_active!==false);
+ const countSince = days => {
+  const cutoff = Date.now() - days*86400000;
+  return clickCache.filter(e=>new Date(e.created_at).getTime()>=cutoff);
+ };
+
+ const last7 = countSince(7);
+ const counts7 = {};
+ last7.forEach(e=>counts7[e.link_id]=(counts7[e.link_id]||0)+1);
+
+ const ranked7 = active.map(x=>({...x,clicks:counts7[x.id]||0}))
   .sort((a,b)=>b.clicks-a.clicks);
- const total=clickCache.length;
- const popular=ranked.length&&ranked[0].clicks>0?ranked[0].title:"Belum ada";
+
+ const popular = ranked7.length && ranked7[0].clicks>0
+  ? ranked7[0].title : "Belum ada";
+
  $("dashLinks").textContent=active.length;
- $("dashClicks").textContent=total;
+ $("dashClicks").textContent=last7.length;
  $("dashPopular").textContent=popular;
  $("statLinks").textContent=active.length;
- $("statClicks").textContent=total;
+ $("statClicks").textContent=last7.length;
  $("statPopular").textContent=popular;
- renderRanked("dashTopLinks",ranked);
- renderRanked("fullStats",ranked);
+
+ renderRanked("dashTopLinks",ranked7);
+ renderAnalytics();
 }
+
+function renderAnalytics(){
+ const days = Number($("analyticsPeriod").value || 7);
+ const now = Date.now();
+ const cutoff = now - days*86400000;
+ const previousCutoff = now - days*2*86400000;
+
+ const current = clickCache.filter(e=>{
+  const t = new Date(e.created_at).getTime();
+  return t >= cutoff;
+ });
+
+ const previous = clickCache.filter(e=>{
+  const t = new Date(e.created_at).getTime();
+  return t >= previousCutoff && t < cutoff;
+ });
+
+ const total = current.length;
+ const average = (total/days).toFixed(1);
+ const previousTotal = previous.length;
+
+ let comparison = "—";
+ if(previousTotal===0 && total>0) comparison="Baru";
+ else if(previousTotal===0) comparison="0%";
+ else {
+  const change = ((total-previousTotal)/previousTotal)*100;
+  comparison=(change>0?"+":"")+change.toFixed(1)+"%";
+ }
+
+ $("analyticsTotal").textContent=total.toLocaleString("id-ID");
+ $("analyticsAverage").textContent=average;
+ $("analyticsCompare").textContent=comparison;
+
+ [7,14,30].forEach(d=>{
+  const el=$("summary"+d);
+  if(el) el.textContent=clickCache.filter(e=>
+   new Date(e.created_at).getTime()>=now-d*86400000
+  ).length.toLocaleString("id-ID");
+ });
+
+ const counts={};
+ current.forEach(e=>counts[e.link_id]=(counts[e.link_id]||0)+1);
+
+ const active=linksCache.filter(x=>x.is_active!==false);
+ const ranked=active.map(x=>({...x,clicks:counts[x.id]||0}))
+  .sort((a,b)=>b.clicks-a.clicks);
+
+ renderRanked("fullStats",ranked);
+ renderTrafficChart(current,days);
+}
+
+function renderTrafficChart(events,days){
+ const box=$("trafficChart");
+ box.replaceChildren();
+
+ const daily={};
+ for(let i=days-1;i>=0;i--){
+  const d=new Date();
+  d.setDate(d.getDate()-i);
+  const key=d.toLocaleDateString("en-CA");
+  daily[key]=0;
+ }
+
+ events.forEach(e=>{
+  const key=new Date(e.created_at).toLocaleDateString("en-CA");
+  if(Object.prototype.hasOwnProperty.call(daily,key)) daily[key]++;
+ });
+
+ const values=Object.values(daily);
+ const max=Math.max(1,...values);
+ const width=Math.max(320,days*24);
+ const height=220;
+ const ns="http://www.w3.org/2000/svg";
+ const svg=document.createElementNS(ns,"svg");
+ svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
+ svg.setAttribute("width","100%");
+ svg.style.minWidth=width+"px";
+ svg.style.display="block";
+
+ for(let n=0;n<=4;n++){
+  const y=18+n*42;
+  const line=document.createElementNS(ns,"line");
+  line.setAttribute("x1","30");
+  line.setAttribute("x2",String(width-8));
+  line.setAttribute("y1",String(y));
+  line.setAttribute("y2",String(y));
+  line.setAttribute("stroke","currentColor");
+  line.setAttribute("opacity",".15");
+  line.setAttribute("stroke-dasharray","4 4");
+  svg.append(line);
+ }
+
+ const barWidth=Math.max(3,(width-45)/days*.58);
+ values.forEach((value,i)=>{
+  const x=35+i*((width-45)/days);
+  const barHeight=value/max*150;
+  const rect=document.createElementNS(ns,"rect");
+  rect.setAttribute("x",String(x));
+  rect.setAttribute("y",String(178-barHeight));
+  rect.setAttribute("width",String(barWidth));
+  rect.setAttribute("height",String(Math.max(2,barHeight)));
+  rect.setAttribute("rx","3");
+  rect.setAttribute("fill","#8b5cf6");
+  const title=document.createElementNS(ns,"title");
+  title.textContent=Object.keys(daily)[i]+": "+value+" klik";
+  rect.append(title);
+  svg.append(rect);
+ });
+
+ const labelStep=Math.max(1,Math.ceil(days/7));
+ Object.keys(daily).forEach((key,i)=>{
+  if(i%labelStep!==0 && i!==days-1) return;
+  const label=document.createElementNS(ns,"text");
+  label.setAttribute("x",String(35+i*((width-45)/days)));
+  label.setAttribute("y","205");
+  label.setAttribute("font-size","9");
+  label.setAttribute("fill","currentColor");
+  label.textContent=key.slice(5);
+  svg.append(label);
+ });
+
+ box.append(svg);
+
+ const note=document.createElement("div");
+ note.className="sub";
+ note.textContent="Total "+events.length.toLocaleString("id-ID")+" klik dalam "+days+" hari terakhir.";
+ box.append(note);
+}
+
+$("analyticsPeriod").addEventListener("change",renderAnalytics);
 
 function renderRanked(id,ranked){
  const box=$(id);
