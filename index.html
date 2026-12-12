@@ -232,18 +232,19 @@ async function loadPage(){
    a.textContent=(item.icon||"🔗")+"  "+item.title;
    a.addEventListener("click",async (event)=>{
     event.preventDefault();
-    const newTab = window.open("about:blank","_blank");
+    a.style.pointerEvents="none";
+    a.textContent="Membuka link...";
     try {
-     const {error} = await supabaseClient.rpc("track_link_click",{p_link_id:item.id});
-     if(error) console.error("Gagal mencatat klik:",error);
+     const {data,error} = await supabaseClient.rpc(
+      "track_link_click",
+      {p_link_id:item.id}
+     );
+     if(error) throw error;
+     console.log("Klik berhasil dicatat:",item.id);
     } catch(error) {
-     console.error("Gagal mencatat klik:",error);
+     console.error("Gagal mencatat klik:",error.message || error);
     }
-    if(newTab) {
-     newTab.location.href = item.url;
-    } else {
-     window.location.href = item.url;
-    }
+    window.location.href=item.url;
    });
    box.appendChild(a);
   }
