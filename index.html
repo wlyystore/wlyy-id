@@ -230,8 +230,20 @@ async function loadPage(){
    a.target="_blank";
    a.rel="noopener noreferrer";
    a.textContent=(item.icon||"🔗")+"  "+item.title;
-   a.addEventListener("click",()=>{
-    supabaseClient.rpc("track_link_click",{p_link_id:item.id});
+   a.addEventListener("click",async (event)=>{
+    event.preventDefault();
+    const newTab = window.open("about:blank","_blank");
+    try {
+     const {error} = await supabaseClient.rpc("track_link_click",{p_link_id:item.id});
+     if(error) console.error("Gagal mencatat klik:",error);
+    } catch(error) {
+     console.error("Gagal mencatat klik:",error);
+    }
+    if(newTab) {
+     newTab.location.href = item.url;
+    } else {
+     window.location.href = item.url;
+    }
    });
    box.appendChild(a);
   }
