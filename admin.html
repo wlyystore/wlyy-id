@@ -626,7 +626,9 @@ async function moveLink(index,direction){
 }
 
 async function loadStats(){
- const {data:events,error}=await supabaseClient.from("click_events").select("link_id");
+ const {data:events,error}=await supabaseClient.from("click_events")
+  .select("link_id,created_at")
+  .gte("created_at", new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
  if(error){
   $("dashTopLinks").textContent="Gagal memuat statistik: "+error.message;
   $("fullStats").textContent="Gagal memuat statistik: "+error.message;
